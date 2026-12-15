@@ -120,10 +120,10 @@ export function calendarTable(days = 21): string {
     if (i === 0) labels.push("today / aaj");
     if (i === 1) labels.push("tomorrow / kal");
     if (i === 2) labels.push("day after tomorrow / parson");
-    // "this <weekday>" = the next occurrence within the current week (i >= 1 and before next Sunday)
-    const daysToSunday = (7 - todayW) % 7 || 7;
-    if (i >= 1 && i < daysToSunday) labels.push(`this ${WEEKDAYS[w]} / ${WEEKDAYS[w]}`);
-    if (i >= daysToSunday && i < daysToSunday + 7) labels.push(`next ${WEEKDAYS[w]} / agle ${WEEKDAYS[w]}`);
+    // "this <weekday>" = later in the current Mon-Sun week; "next <weekday>" = in the following week.
+    const daysToMonday = (8 - todayW) % 7 || 7;
+    if (i >= 1 && i < daysToMonday) labels.push(`this ${WEEKDAYS[w]} / ${WEEKDAYS[w]}`);
+    if (i >= daysToMonday && i < daysToMonday + 7) labels.push(`next ${WEEKDAYS[w]} / agle ${WEEKDAYS[w]}`);
     const closed = isWeekend(date) ? " (CLINIC CLOSED)" : "";
     rows.push(`${date} | ${formatLongDate(date)}${closed}${labels.length ? " | " + labels.join(", ") : ""}`);
   }
