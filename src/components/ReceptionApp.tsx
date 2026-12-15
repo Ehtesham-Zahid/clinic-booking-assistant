@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Header from "./Header";
+import { Coast, DoctorDot, doctorColor } from "./ui";
 import { shortDate, shortSlot, type Appointment } from "@/lib/client";
 
 interface Activity {
@@ -111,27 +112,32 @@ export default function ReceptionApp({ userName, clinicDate, today, doctors }: {
 
   const booked = rows.filter((r) => r.status === "BOOKED").length;
 
+  const sel = "rounded-full border-2 border-transparent bg-water px-4 py-2 text-sm font-medium outline-none focus:border-ink";
   return (
-    <div className="min-h-screen">
+    <div className="relative min-h-screen overflow-x-hidden">
+      <Coast className="absolute -left-32 top-10 h-[520px] w-[70%]" />
       <Header clinicDate={clinicDate} userName={userName} roleLabel="Reception (admin)" />
-      <main className="mx-auto max-w-7xl space-y-4 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold">All appointments</h1>
-            <p className="text-sm text-slate-500">Updates live every few seconds. {booked} booked in this view.</p>
+      <main className="relative z-10 mx-auto max-w-7xl space-y-5 px-4 pb-10 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
+          <div className="pop-in">
+            <h1 className="text-5xl font-extrabold tracking-[-0.06em]">All appointments</h1>
+            <p className="mt-2 flex items-center gap-2 text-sm">
+              <span className="capsule breathe bg-sun px-3 py-1 text-xs">Live</span>
+              Updates every few seconds · <b>{booked}</b> booked in this view
+            </p>
           </div>
-          <button onClick={reset} disabled={resetting} className="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">
+          <button onClick={reset} disabled={resetting} className="ghost text-sm">
             {resetting ? "Resetting…" : "Reset demo data"}
           </button>
         </div>
-        {notice && <div className="rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{notice}</div>}
-        {error && <div className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+        {notice && <div className="pop-in rounded-3xl bg-land px-5 py-3 text-sm font-semibold">{notice}</div>}
+        {error && <div className="pop-in rounded-3xl bg-coral/25 px-5 py-3 text-sm font-semibold">{error}</div>}
 
-        <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-          <div className="space-y-4">
+        <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+          <div className="space-y-5">
             {/* Filters */}
-            <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3">
-              <select value={doctor} onChange={(e) => setDoctor(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <div className="flex flex-wrap gap-2 rounded-[28px] bg-white p-3">
+              <select aria-label="Doctor" value={doctor} onChange={(e) => setDoctor(e.target.value)} className={sel}>
                 <option value="">All doctors</option>
                 {doctors.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -139,77 +145,82 @@ export default function ReceptionApp({ userName, clinicDate, today, doctors }: {
                   </option>
                 ))}
               </select>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <input aria-label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={sel} />
+              <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className={sel}>
                 <option value="">Any status</option>
                 <option value="BOOKED">Booked</option>
                 <option value="CANCELLED">Cancelled</option>
               </select>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search patient" className="min-w-40 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <input aria-label="Search patient" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search patient" className={`${sel} min-w-40 flex-1`} />
               {(doctor || date || status || q) && (
-                <button onClick={() => { setDoctor(""); setDate(""); setStatus(""); setQ(""); }} className="rounded-lg px-3 py-2 text-sm text-teal-700 hover:bg-teal-50">
+                <button onClick={() => { setDoctor(""); setDate(""); setStatus(""); setQ(""); }} className="capsule bg-sun px-4 py-2 text-sm">
                   Clear
                 </button>
               )}
             </div>
 
             {/* Table */}
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto rounded-[28px] bg-white p-2">
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                <thead className="text-left text-xs text-ink-soft">
                   <tr>
-                    <th className="px-4 py-3">Patient</th>
-                    <th className="px-4 py-3">Doctor</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Time</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Last change</th>
+                    <th className="px-4 py-3 font-semibold">Patient</th>
+                    <th className="px-4 py-3 font-semibold">Doctor</th>
+                    <th className="px-4 py-3 font-semibold">Date</th>
+                    <th className="px-4 py-3 font-semibold">Time</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold">Last change</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading && (
                     <tr>
-                      <td colSpan={6} className="px-4 py-6 text-center text-slate-500">Loading…</td>
+                      <td colSpan={6} className="px-4 py-6 text-center text-ink-soft">Loading…</td>
                     </tr>
                   )}
                   {!loading && rows.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-4 py-6 text-center text-slate-500">No appointments match these filters.</td>
+                      <td colSpan={6} className="px-4 py-6 text-center text-ink-soft">No appointments match these filters.</td>
                     </tr>
                   )}
                   {rows.map((r) => {
                     const last = r.history?.[r.history.length - 1];
                     return (
                       <Fragment key={r.id}>
-                        <tr onClick={() => setOpenId(openId === r.id ? null : r.id)} className="cursor-pointer border-t border-slate-100 hover:bg-slate-50">
-                          <td className="px-4 py-3 font-medium">
+                        <tr onClick={() => setOpenId(openId === r.id ? null : r.id)} className={`cursor-pointer transition-colors hover:bg-water ${openId === r.id ? "bg-water" : ""} ${r.status !== "BOOKED" ? "text-ink-soft" : ""}`}>
+                          <td className="rounded-l-3xl px-4 py-3 font-semibold">
                             {r.patientName}
-                            {r.reason && <div className="text-xs font-normal text-slate-500">{r.reason}</div>}
+                            {r.reason && <div className="text-xs font-normal text-ink-soft">{r.reason}</div>}
                           </td>
                           <td className="px-4 py-3">
-                            {r.doctorName}
-                            <div className="text-xs text-slate-500">{r.speciality}</div>
+                            <div className="flex items-center gap-2">
+                              <DoctorDot name={r.doctorName} size={10} />
+                              {r.doctorName}
+                            </div>
+                            <div className="pl-[18px] text-xs text-ink-soft">{r.speciality}</div>
                           </td>
                           <td className="px-4 py-3">{shortDate(r.date)}</td>
-                          <td className="px-4 py-3">{r.time}</td>
+                          <td className="px-4 py-3 tabular-nums">{r.time}</td>
                           <td className="px-4 py-3">
-                            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${r.status === "BOOKED" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}`}>
+                            <span className={`capsule px-3 py-1 text-xs ${r.status === "BOOKED" ? "bg-land" : "bg-water-deep line-through"}`}>
                               {r.status === "BOOKED" ? "Booked" : "Cancelled"}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-600">{last ? describe(last) : "—"}</td>
+                          <td className="rounded-r-3xl px-4 py-3 text-xs text-ink-soft">{last ? describe(last) : "None"}</td>
                         </tr>
                         {openId === r.id && (
-                          <tr className="bg-slate-50">
-                            <td colSpan={6} className="px-4 py-3">
-                              <div className="text-xs font-semibold uppercase text-slate-500">Change history</div>
-                              <ul className="mt-1 space-y-1 text-sm">
-                                {(r.history ?? []).map((h, i) => (
-                                  <li key={i}>
-                                    <span className="text-slate-400">{timeOf(h.at)}</span> · {describe(h)}
-                                  </li>
-                                ))}
-                              </ul>
+                          <tr>
+                            <td colSpan={6} className="px-4 pb-4">
+                              <div className="pop-in rounded-3xl bg-water p-4">
+                                <div className="text-xs font-bold">Change history</div>
+                                <ul className="mt-2 space-y-1 text-sm">
+                                  {(r.history ?? []).map((h, i) => (
+                                    <li key={i}>
+                                      <span className="tabular-nums text-ink-soft">{timeOf(h.at)}</span> · {describe(h)}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
                             </td>
                           </tr>
                         )}
@@ -221,47 +232,64 @@ export default function ReceptionApp({ userName, clinicDate, today, doctors }: {
             </div>
 
             {/* Day schedule */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold">Day schedule · {shortDate(gridDate)}</h2>
+            <div className="rounded-[28px] bg-white p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-2xl font-extrabold tracking-[-0.04em]">Day schedule · {shortDate(gridDate)}</h2>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => setGridDate(addDays(gridDate, -1))} className="rounded-md border border-slate-300 px-2 py-1 text-sm">‹</button>
-                  <input type="date" value={gridDate} onChange={(e) => e.target.value && setGridDate(e.target.value)} className="rounded-md border border-slate-300 px-2 py-1 text-sm" />
-                  <button onClick={() => setGridDate(addDays(gridDate, 1))} className="rounded-md border border-slate-300 px-2 py-1 text-sm">›</button>
+                  <button aria-label="Previous day" onClick={() => setGridDate(addDays(gridDate, -1))} className="capsule grid h-9 w-9 place-items-center bg-water hover:bg-sun">‹</button>
+                  <input aria-label="Schedule date" type="date" value={gridDate} onChange={(e) => e.target.value && setGridDate(e.target.value)} className={sel} />
+                  <button aria-label="Next day" onClick={() => setGridDate(addDays(gridDate, 1))} className="capsule grid h-9 w-9 place-items-center bg-water hover:bg-sun">›</button>
                 </div>
               </div>
               <div className="grid gap-3 md:grid-cols-3">
-                {grid.map((d) => (
-                  <div key={d.doctorId} className="rounded-xl border border-slate-200 p-3">
-                    <div className="text-sm font-semibold">{d.doctorName}</div>
-                    <div className="mb-2 text-xs text-slate-500">{d.speciality}</div>
-                    {!d.works && <div className="rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-500">Not working this day</div>}
-                    <div className="space-y-1">
-                      {d.slots.map((s) => (
-                        <div key={s.time} className={`flex justify-between rounded-md px-2 py-1 text-xs ${s.appointmentId ? "bg-teal-600 text-white" : s.past ? "bg-slate-50 text-slate-300" : "bg-emerald-50 text-emerald-800"}`}>
-                          <span>{s.time}</span>
-                          <span>{s.appointmentId ? s.patientName : s.past ? "—" : "Free"}</span>
+                {grid.map((d) => {
+                  const c = doctorColor(d.doctorName);
+                  const free = d.slots.filter((s) => !s.appointmentId && !s.past).length;
+                  return (
+                    <div key={d.doctorId} className="rounded-3xl bg-water p-3">
+                      <div className="flex items-center justify-between gap-2 px-1">
+                        <div className="flex items-center gap-2 text-sm font-bold">
+                          <DoctorDot name={d.doctorName} />
+                          {d.doctorName}
                         </div>
-                      ))}
+                        {d.works && <span className="text-xs text-ink-soft">{free} free</span>}
+                      </div>
+                      <div className="mb-2 px-1 pl-6 text-xs text-ink-soft">{d.speciality}</div>
+                      {!d.works && <div className="rounded-3xl bg-white px-3 py-3 text-center text-xs text-ink-soft">Not working this day</div>}
+                      <div className="space-y-1">
+                        {d.slots.map((s) => (
+                          <div
+                            key={s.time}
+                            className={`flex justify-between rounded-full px-3 py-1.5 text-xs ${s.appointmentId ? "font-semibold" : s.past ? "text-ink-soft/50" : "bg-white"}`}
+                            style={s.appointmentId ? { background: c.bg, color: c.fg } : undefined}
+                          >
+                            <span className="tabular-nums">{s.time}</span>
+                            <span>{s.appointmentId ? s.patientName : s.past ? "Past" : "Free"}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
 
           {/* Activity feed */}
-          <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-4">
-            <h2 className="mb-3 font-semibold">Change history</h2>
-            {activity.length === 0 && <p className="text-sm text-slate-500">No changes yet.</p>}
-            <ul className="space-y-3">
+          <aside className="h-fit rounded-[28px] bg-white p-5">
+            <h2 className="mb-3 text-2xl font-extrabold tracking-[-0.04em]">Change history</h2>
+            {activity.length === 0 && <p className="text-sm text-ink-soft">No changes yet.</p>}
+            <ul className="space-y-2">
               {activity.map((a) => (
-                <li key={a.id} className="border-l-2 border-teal-500 pl-3 text-sm">
-                  <div className="font-medium">
-                    {a.patientName} · {a.doctorName}
+                <li key={a.id} className="pop-in flex gap-3 rounded-3xl bg-water p-3 text-sm">
+                  <span className="mt-1"><DoctorDot name={a.doctorName} /></span>
+                  <div>
+                    <div className="font-semibold">
+                      {a.patientName} · {a.doctorName}
+                    </div>
+                    <div className="text-ink-soft">{describe(a)}</div>
+                    <div className="text-xs tabular-nums text-ink-soft">{timeOf(a.at)}</div>
                   </div>
-                  <div className="text-slate-600">{describe(a)}</div>
-                  <div className="text-xs text-slate-400">{timeOf(a.at)}</div>
                 </li>
               ))}
             </ul>

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "./Header";
+import { BlurWords, Coast, DoctorDot, doctorColor } from "./ui";
 import { streamEvents, shortSlot, type Appointment, type ChatEvent, type FreeSlot, type ProposalCard } from "@/lib/client";
 
 interface ChatItem {
@@ -10,6 +11,7 @@ interface ChatItem {
   kind?: string; // success | error | info | emergency
   card?: ProposalCard | null;
   slots?: { doctorName: string; options: FreeSlot[] } | null;
+  fresh?: boolean;
 }
 
 interface Doctor {
@@ -109,7 +111,7 @@ export default function PatientApp({ userName, clinicDate, doctors }: { userName
           const card: ProposalCard | null = pendingCard;
           const slots = card ? null : pendingSlots;
           if (card) cardIds.current.add((card as ProposalCard).id);
-          setItems((prev) => [...prev, { key: nextKey(), role: "assistant", content: text, kind, card, slots }]);
+          setItems((prev) => [...prev, { key: nextKey(), role: "assistant", content: text, kind, card, slots, fresh: true }]);
           pendingCard = null;
           pendingSlots = null;
         } else if (e.type === "changed") loadAppointments(true);
@@ -138,24 +140,30 @@ export default function PatientApp({ userName, clinicDate, doctors }: { userName
 
   const upcoming = (appts ?? []).filter((a) => a.status === "BOOKED");
   const past = (appts ?? []).filter((a) => a.status !== "BOOKED");
+  const first = userName.split(" ")[0];
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden">
+      <Coast className="absolute -left-16 top-16 h-[calc(100%-2rem)] w-[78%] max-lg:w-[130%]" />
       <Header clinicDate={clinicDate} userName={userName} roleLabel="Patient" />
-      <main className="mx-auto grid w-full max-w-7xl flex-1 gap-4 p-4 lg:grid-cols-[1fr_360px]">
+      <main className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 pb-6 sm:px-6 lg:grid-cols-[1fr_380px]">
         {/* Chat */}
-        <section className="flex h-[calc(100vh-110px)] min-h-[480px] flex-col rounded-2xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-100 px-4 py-3">
-            <h2 className="font-semibold">Appointment assistant</h2>
-            <p className="text-xs text-slate-500">Book, move or cancel in plain English or Roman Urdu. Nothing changes until you press Confirm.</p>
-          </div>
-          <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        <section className="flex h-[calc(100dvh-112px)] min-h-[520px] flex-col max-lg:h-[78dvh]">
+          <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-1 pb-4 pt-2 sm:px-3">
             {items.length === 0 && (
-              <div className="rounded-xl bg-teal-50 p-4 text-sm text-teal-900">
-                Assalam o Alaikum, {userName.split(" ")[0]}! I can book, reschedule or cancel your appointments. Try one of these:
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {SUGGESTIONS.map((s) => (
-                    <button key={s} onClick={() => send(s)} className="rounded-full border border-teal-200 bg-white px-3 py-1 text-xs hover:border-teal-500">
+              <div className="pop-in max-w-xl rounded-[28px] bg-white p-6">
+                <p className="text-2xl font-extrabold leading-tight tracking-[-0.04em]">Assalam o Alaikum, {first}!</p>
+                <p className="mt-2 text-ink-soft">
+                  I can book, move or cancel your appointments, in English or Roman Urdu. Nothing changes until you press Confirm.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {SUGGESTIONS.map((s, i) => (
+                    <button
+                      key={s}
+                      onClick={() => send(s)}
+                      style={{ animationDelay: `${150 + i * 60}ms` }}
+                      className="capsule pop-in bg-water px-4 py-2 text-left text-sm hover:-translate-y-0.5 hover:bg-sun"
+                    >
                       {s}
                     </button>
                   ))}
@@ -166,13 +174,16 @@ export default function PatientApp({ userName, clinicDate, doctors }: { userName
               <Message key={it.key} item={it} busy={busy} onAct={act} onPick={(s) => send(`${s.label} works for me`)} />
             ))}
             {busy && (
-              <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-100 px-4 py-3 text-sm">
-                {(statuses.length ? statuses : ["Thinking…"]).map((s, i, arr) => (
-                  <div key={i} className={`flex items-center gap-2 ${i === arr.length - 1 ? "text-slate-800" : "text-slate-400"}`}>
-                    {i === arr.length - 1 ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" /> : <span>✓</span>}
-                    {s}
-                  </div>
-                ))}
+              <div className="pop-in flex flex-wrap gap-2" aria-live="polite">
+                {(statuses.length ? statuses : ["Thinking…"]).map((s, i, arr) => {
+                  const live = i === arr.length - 1;
+                  return (
+                    <span key={i} className={`capsule pop-in px-4 py-2 text-sm ${live ? "breathe bg-sun" : "bg-white/80 font-medium text-ink-soft"}`}>
+                      {live ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-ink border-t-transparent" /> : <Tick />}
+                      {s}
+                    </span>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -181,51 +192,60 @@ export default function PatientApp({ userName, clinicDate, doctors }: { userName
               e.preventDefault();
               send(input);
             }}
-            className="flex gap-2 border-t border-slate-100 p-3"
+            className="flex gap-2 pt-2"
           >
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder='e.g. "Move my appointment to Friday, same time"'
-              className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              placeholder='Try "Friday same time kar do"'
+              aria-label="Message"
+              className="field flex-1 shadow-[0_8px_24px_-12px_#2c2e2a55]"
               disabled={busy}
             />
-            <button disabled={busy || !input.trim()} className="rounded-xl bg-teal-600 px-5 font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+            <button disabled={busy || !input.trim()} className="go">
               Send
             </button>
           </form>
         </section>
 
         {/* Sidebar */}
-        <aside className="space-y-4">
-          <section className="rounded-2xl border border-slate-200 bg-white p-4">
+        <aside className="space-y-5 lg:pt-2">
+          <section className="rounded-[28px] bg-white p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold">My appointments</h2>
-              <button onClick={() => loadAppointments()} className="text-xs text-teal-700 hover:underline">
+              <h2 className="text-xl font-extrabold tracking-[-0.04em]">My appointments</h2>
+              <button onClick={() => loadAppointments()} className="capsule bg-water px-3 py-1 text-xs hover:bg-sun">
                 Refresh
               </button>
             </div>
-            {apptError && <p className="text-sm text-red-600">{apptError}</p>}
-            {appts === null && !apptError && <p className="text-sm text-slate-500">Loading…</p>}
-            {appts && upcoming.length === 0 && <p className="text-sm text-slate-500">You have no upcoming appointments.</p>}
+            {apptError && <p className="text-sm font-medium text-danger">{apptError}</p>}
+            {appts === null && !apptError && <p className="text-sm text-ink-soft">Loading…</p>}
+            {appts && upcoming.length === 0 && <p className="rounded-3xl bg-water p-4 text-sm text-ink-soft">No upcoming appointments. Ask Raabta to book one.</p>}
             <ul className="space-y-2">
-              {upcoming.map((a) => (
-                <li key={a.id} className={`rounded-xl border p-3 transition-colors ${flash === a.id ? "border-teal-500 bg-teal-50" : "border-slate-200"}`}>
-                  <div className="text-sm font-semibold">{a.label}</div>
-                  <div className="text-sm text-slate-600">
-                    {a.doctorName} · {a.speciality}
-                  </div>
-                  {a.reason && <div className="text-xs text-slate-500">{a.reason}</div>}
-                  <span className="mt-1 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">Booked</span>
-                </li>
-              ))}
+              {upcoming.map((a) => {
+                const c = doctorColor(a.doctorName);
+                return (
+                  <li key={`${a.id}-${a.slot}`} className={`pop-in rounded-3xl border-2 bg-white p-4 ${flash === a.id ? "flash" : ""}`} style={{ borderColor: c.bg }}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-bold">{a.label}</div>
+                        <div className="mt-0.5 flex items-center gap-2 text-sm text-ink-soft">
+                          <DoctorDot name={a.doctorName} size={10} />
+                          {a.doctorName} · {a.speciality}
+                        </div>
+                        {a.reason && <div className="mt-1 text-xs text-ink-soft">{a.reason}</div>}
+                      </div>
+                      <span className="capsule shrink-0 bg-land px-3 py-1 text-xs">Booked</span>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
             {past.length > 0 && (
               <details className="mt-3 text-sm">
-                <summary className="cursor-pointer text-slate-500">Cancelled ({past.length})</summary>
+                <summary className="cursor-pointer text-ink-soft">Cancelled ({past.length})</summary>
                 <ul className="mt-2 space-y-1">
                   {past.map((a) => (
-                    <li key={a.id} className="text-slate-500 line-through">
+                    <li key={a.id} className="text-ink-soft line-through">
                       {shortSlot(a.slot)} · {a.doctorName}
                     </li>
                   ))}
@@ -233,19 +253,24 @@ export default function PatientApp({ userName, clinicDate, doctors }: { userName
               </details>
             )}
           </section>
-          <section className="rounded-2xl border border-slate-200 bg-white p-4">
-            <h2 className="mb-2 font-semibold">Doctors</h2>
-            <ul className="space-y-2 text-sm">
+          <section className="rounded-[28px] bg-white p-5">
+            <h2 className="mb-2 text-xl font-extrabold tracking-[-0.04em]">Doctors</h2>
+            <ul className="space-y-1">
               {doctors.map((d) => (
-                <li key={d.name}>
-                  <div className="font-medium">{d.name}</div>
-                  <div className="text-slate-500">
-                    {d.speciality} · {d.hours}
+                <li key={d.name} className="flex items-center gap-3 rounded-3xl p-2 transition-colors hover:bg-water">
+                  <span className="float-y grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold" style={{ background: doctorColor(d.name).bg, color: doctorColor(d.name).fg, animationDelay: `${(d.name.length % 5) * 0.6}s` }}>
+                    {d.name.replace(/^Dr\.\s*/, "")[0]}
+                  </span>
+                  <div className="text-sm">
+                    <div className="font-bold">{d.name}</div>
+                    <div className="text-ink-soft">
+                      {d.speciality} · {d.hours}
+                    </div>
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-slate-500">30-minute slots. Closed Saturday and Sunday. Emergency? Call 1122.</p>
+            <p className="mt-3 rounded-3xl bg-water px-4 py-3 text-xs text-ink-soft">30-minute slots. Closed Saturday and Sunday. Emergency? Call 1122.</p>
           </section>
         </aside>
       </main>
@@ -253,34 +278,52 @@ export default function PatientApp({ userName, clinicDate, doctors }: { userName
   );
 }
 
+function Tick() {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5">
+      <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function Message({ item, busy, onAct, onPick }: { item: ChatItem; busy: boolean; onAct: (c: ProposalCard, a: "confirm" | "discard") => void; onPick: (s: FreeSlot) => void }) {
   if (item.role === "user") {
     return (
-      <div className="flex justify-end">
-        <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-teal-600 px-4 py-2.5 text-sm text-white">{item.content}</div>
+      <div className="pop-in flex justify-end">
+        <div className="max-w-[80%] whitespace-pre-wrap rounded-[24px] rounded-br-md bg-ink px-5 py-3 text-white">{item.content}</div>
       </div>
     );
   }
   const tone =
     item.kind === "emergency"
-      ? "bg-red-600 text-white"
+      ? "bg-danger text-white"
       : item.kind === "error"
-        ? "bg-red-50 text-red-800 border border-red-200"
+        ? "bg-white border-2 border-coral"
         : item.kind === "success"
-          ? "bg-emerald-50 text-emerald-900 border border-emerald-200"
-          : "bg-slate-100 text-slate-800";
+          ? "bg-white border-2 border-land-deep"
+          : "bg-white";
   return (
-    <div className="max-w-[85%] space-y-2">
-      <div className={`whitespace-pre-wrap rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm ${tone}`}>
-        {item.kind === "emergency" && <div className="mb-1 font-bold">⚠ Emergency: call 1122</div>}
-        {item.kind === "success" && <span className="mr-1">✓</span>}
-        {item.content}
+    <div className="pop-in max-w-[85%] space-y-3">
+      <div className={`whitespace-pre-wrap rounded-[24px] rounded-bl-md px-5 py-3 leading-relaxed ${tone}`}>
+        {item.kind === "emergency" && <div className="mb-1 text-lg font-extrabold">Emergency: call 1122</div>}
+        {item.kind === "success" && (
+          <span className="mr-2 inline-grid h-6 w-6 place-items-center rounded-full bg-land align-middle">
+            <Tick />
+          </span>
+        )}
+        <BlurWords text={item.content} animate={!!item.fresh} />
       </div>
       {item.card && <Card card={item.card} busy={busy} onAct={onAct} />}
       {item.slots && item.slots.options.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {item.slots.options.map((s) => (
-            <button key={s.date + s.time} disabled={busy} onClick={() => onPick(s)} className="rounded-full border border-teal-300 bg-white px-3 py-1 text-xs font-medium text-teal-800 hover:bg-teal-50 disabled:opacity-50">
+          {item.slots.options.map((s, i) => (
+            <button
+              key={s.date + s.time}
+              disabled={busy}
+              onClick={() => onPick(s)}
+              style={{ animationDelay: `${300 + i * 70}ms` }}
+              className="capsule pop-in bg-sky px-4 py-2 text-sm text-white hover:-translate-y-0.5 hover:bg-ink"
+            >
               {s.label}
             </button>
           ))}
@@ -291,47 +334,58 @@ function Message({ item, busy, onAct, onPick }: { item: ChatItem; busy: boolean;
 }
 
 function Card({ card, busy, onAct }: { card: ProposalCard; busy: boolean; onAct: (c: ProposalCard, a: "confirm" | "discard") => void }) {
-  const title = card.type === "BOOK" ? "New appointment" : card.type === "RESCHEDULE" ? "Reschedule appointment" : "Cancel appointment";
+  const title = card.type === "BOOK" ? "New appointment" : card.type === "RESCHEDULE" ? "Move appointment" : "Cancel appointment";
   const badge =
     card.status === "PENDING"
-      ? { t: "Waiting for your confirmation", c: "bg-amber-100 text-amber-800" }
+      ? { t: "Waiting for your confirm", c: "bg-sun breathe" }
       : card.status === "CONFIRMED"
-        ? { t: "Confirmed", c: "bg-emerald-100 text-emerald-800" }
+        ? { t: "Confirmed", c: "bg-land" }
         : card.status === "FAILED"
-          ? { t: "Not possible", c: "bg-red-100 text-red-800" }
-          : { t: "Not changed", c: "bg-slate-200 text-slate-700" };
+          ? { t: "Not possible", c: "bg-coral" }
+          : { t: "Not changed", c: "bg-water-deep" };
+  const doc = doctorColor(card.doctorName);
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="text-sm font-semibold">{title}</div>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${badge.c}`}>{badge.t}</span>
+    <div className="pop-in relative overflow-hidden rounded-[28px] bg-white p-5 shadow-[0_16px_40px_-20px_#2c2e2a66]" style={{ animationDelay: "120ms" }}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-sm font-semibold text-ink-soft">{title}</div>
+        <span key={card.status} className={`capsule pop-in px-3 py-1 text-xs ${badge.c}`}>
+          {badge.t}
+        </span>
       </div>
-      <div className="text-sm text-slate-600">
-        {card.doctorName} · {card.speciality}
+      <div className="mt-1 flex items-center gap-2 text-2xl font-extrabold tracking-[-0.04em]">
+        <DoctorDot name={card.doctorName} size={14} />
+        {card.doctorName}
+        <span className="text-base font-semibold text-ink-soft">· {card.speciality}</span>
       </div>
-      <div className="mt-2 space-y-1 text-sm">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         {card.oldLabel && (
-          <div>
-            <span className="text-slate-500">{card.type === "CANCEL" ? "Appointment: " : "From: "}</span>
-            <span className={card.type === "RESCHEDULE" ? "text-slate-500 line-through" : "font-medium"}>{card.oldLabel}</span>
-          </div>
+          <span className={`capsule px-4 py-2 ${card.type === "CANCEL" ? "bg-coral/25" : "bg-water-deep text-ink-soft line-through"}`}>{card.oldLabel}</span>
+        )}
+        {card.oldLabel && card.newLabel && (
+          <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5">
+            <path d="M4 12h15m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         )}
         {card.newLabel && (
-          <div>
-            <span className="text-slate-500">{card.type === "BOOK" ? "When: " : "To: "}</span>
-            <span className="font-semibold text-teal-700">{card.newLabel}</span>
-          </div>
+          <span className="capsule px-4 py-2" style={{ background: doc.bg, color: doc.fg }}>
+            {card.newLabel}
+          </span>
         )}
-        {card.reason && <div className="text-slate-500">Note: {card.reason}</div>}
       </div>
+      {card.reason && <div className="mt-3 text-sm text-ink-soft">Note: {card.reason}</div>}
       {card.status === "PENDING" && (
-        <div className="mt-3 flex gap-2">
-          <button disabled={busy} onClick={() => onAct(card, "confirm")} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
-            Confirm
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button disabled={busy} onClick={() => onAct(card, "confirm")} className={`go ${card.type === "CANCEL" ? "coral" : ""}`}>
+            {card.type === "CANCEL" ? "Yes, cancel it" : "Confirm"}
           </button>
-          <button disabled={busy} onClick={() => onAct(card, "discard")} className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100 disabled:opacity-50">
-            Cancel
+          <button disabled={busy} onClick={() => onAct(card, "discard")} className="ghost">
+            {card.type === "CANCEL" ? "Keep it" : "Not now"}
           </button>
+        </div>
+      )}
+      {card.status === "CONFIRMED" && (
+        <div aria-hidden className="mt-3 flex justify-end">
+          <span className="stamp-in rounded-full border-[3px] border-land-deep px-4 py-1 text-sm font-extrabold uppercase tracking-widest text-land-deep">Done</span>
         </div>
       )}
     </div>

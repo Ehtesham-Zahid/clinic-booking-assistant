@@ -1,5 +1,169 @@
 @import "tailwindcss";
 
+@theme {
+  --color-land: #8ed462;
+  --color-land-deep: #5fae35;
+  --color-water: #f5f1e4;
+  --color-water-deep: #ebe5d0;
+  --color-ink: #2c2e2a;
+  --color-ink-soft: #5b5e55;
+  --color-sun: #f5e211;
+  --color-coral: #ff705d;
+  --color-sky: #2ba0ff;
+  --color-lilac: #ebc1ff;
+  --color-danger: #d93a2b;
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-urdu: var(--font-nastaliq), serif;
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  background: var(--color-water);
+  color: var(--color-ink);
+}
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+}
+::selection {
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 2px;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2c2e2a33 transparent;
+}
+
+/* ---------- Capsule controls ---------- */
+.capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 0.4s var(--ease-pop), background-color 0.2s, box-shadow 0.2s;
+}
+.capsule:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.capsule:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Primary action: ink capsule with a sun chip that crosses to the leading edge when live. */
+.go {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 600;
+  padding: 0.5rem 2.75rem 0.5rem 1.15rem;
+  transition: padding 0.4s var(--ease-pop), transform 0.4s var(--ease-pop);
+}
+.go::after {
+  content: "";
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: -0.875rem;
+  border-radius: 999px;
+  background: var(--color-sun);
+  transition: right 0.4s var(--ease-pop), transform 0.4s var(--ease-pop);
+}
+.go:hover:not(:disabled) {
+  padding: 0.5rem 1.15rem 0.5rem 2.75rem;
+}
+.go:hover:not(:disabled)::after {
+  right: calc(100% - 2.15rem);
+  transform: rotate(180deg);
+}
+.go:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.go:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.go.coral::after { background: var(--color-coral); }
+
+.ghost {
+  border-radius: 999px;
+  border: 2px solid var(--color-ink);
+  background: #fff;
+  font-weight: 600;
+  padding: 0.45rem 1.1rem;
+  transition: transform 0.4s var(--ease-pop), background-color 0.2s;
+}
+.ghost:hover:not(:disabled) { background: var(--color-water); }
+.ghost:active:not(:disabled) { transform: scale(0.95); }
+.ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.field {
+  width: 100%;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid transparent;
+  padding: 0.75rem 1.25rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field:focus { border-color: var(--color-ink); box-shadow: 0 0 0 4px #f5e21188; }
+
+/* ---------- Motion ---------- */
+@keyframes pop-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+  100% { opacity: 1; transform: none; }
+}
+.pop-in { animation: pop-in 0.4s var(--ease-pop) both; }
+
+@keyframes word-in {
+  0% { opacity: 0; filter: blur(8px); transform: translateY(6px); }
+  100% { opacity: 1; filter: blur(0); transform: none; }
+}
+.word-in {
+  display: inline-block;
+  animation: word-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 0 #f5e211cc; }
+  50% { box-shadow: 0 0 0 7px #f5e21100; }
+}
+.breathe { animation: breathe 1.6s ease-out infinite; }
+
+@keyframes flash-land {
+  0% { background: var(--color-sun); transform: scale(1.03); }
+  100% { background: #fff; transform: none; }
+}
+.flash { animation: flash-land 2.2s var(--ease-pop) both; }
+
+@keyframes stamp-in {
+  0% { opacity: 0; transform: scale(1.8) rotate(-18deg); }
+  60% { opacity: 1; transform: scale(0.92) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+.stamp-in { animation: stamp-in 0.5s var(--ease-pop) both; }
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.float-y { animation: float-y 5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .coast animate { display: none; }
 }
