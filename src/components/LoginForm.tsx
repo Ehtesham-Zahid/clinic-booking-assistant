@@ -1,16 +1,17 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
-import { Coast, Wordmark } from "./ui";
+import { Arrow, BlurWords, Tick, Wordmark } from "./ui";
 
 const DEMO = [
-  { email: "bilal@shifacare.example", label: "Bilal", role: "patient", bg: "bg-sky text-white" },
-  { email: "usama@shifacare.example", label: "Usama", role: "patient", bg: "bg-sky text-white" },
-  { email: "rabia@shifacare.example", label: "Rabia", role: "patient", bg: "bg-sky text-white" },
-  { email: "hira@shifacare.example", label: "Hira", role: "patient", bg: "bg-sky text-white" },
-  { email: "reception@shifacare.example", label: "Reception", role: "desk", bg: "bg-sun" },
-  { email: "nadia@shifacare.example", label: "Dr. Nadia", role: "doctor", bg: "bg-lilac" },
-  { email: "kashif@shifacare.example", label: "Dr. Kashif", role: "doctor", bg: "bg-lilac" },
-  { email: "amna@shifacare.example", label: "Dr. Amna", role: "doctor", bg: "bg-lilac" },
+  { email: "bilal@shifacare.example", label: "Bilal", group: "Patients" },
+  { email: "usama@shifacare.example", label: "Usama", group: "Patients" },
+  { email: "rabia@shifacare.example", label: "Rabia", group: "Patients" },
+  { email: "hira@shifacare.example", label: "Hira", group: "Patients" },
+  { email: "reception@shifacare.example", label: "Reception desk", group: "Clinic" },
+  { email: "nadia@shifacare.example", label: "Dr. Nadia", group: "Clinic" },
+  { email: "kashif@shifacare.example", label: "Dr. Kashif", group: "Clinic" },
+  { email: "amna@shifacare.example", label: "Dr. Amna", group: "Clinic" },
 ];
 
 export default function LoginForm({ clinicDate }: { clinicDate: string }) {
@@ -35,70 +36,99 @@ export default function LoginForm({ clinicDate }: { clinicDate: string }) {
   }
 
   return (
-    <main className="relative grid min-h-screen overflow-hidden lg:grid-cols-[1.1fr_1fr]">
-      <Coast className="absolute -left-24 top-0 h-full w-[70%] max-lg:hidden" />
-      <section className="relative z-10 hidden flex-col justify-between p-12 lg:flex">
-        <Wordmark size="lg" />
-        <div className="max-w-md pop-in">
-          <h1 className="text-6xl font-extrabold leading-[0.95] tracking-[-0.06em]">
-            Book your doctor the way you talk.
+    <main className="grid min-h-dvh lg:grid-cols-[1fr_540px]">
+      <section className="flex flex-col px-5 py-6 sm:px-10 lg:py-8">
+        <Link href="/" aria-label="Raabta home" className="w-fit">
+          <Wordmark />
+        </Link>
+        <div className="my-auto max-w-md py-10">
+          <h1 className="rise text-5xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl">
+            Welcome <span className="text-tomato">back</span>.
           </h1>
-          <p className="mt-5 text-lg text-ink">
-            English or Roman Urdu, &ldquo;kal&rdquo; or &ldquo;next Friday&rdquo;. Raabta checks the real schedule, tells you why a slot won&apos;t work, and changes nothing until you confirm.
+          <p className="rise mt-3 text-muted" style={{ animationDelay: "60ms" }}>
+            Patients, reception and doctors all sign in here.
           </p>
-          <div className="mt-6 flex flex-wrap gap-2 text-sm">
-            <span className="capsule bg-sky px-4 py-2 text-white">Dr. Nadia · GP</span>
-            <span className="capsule bg-coral px-4 py-2">Dr. Kashif · Dentist</span>
-            <span className="capsule bg-lilac px-4 py-2">Dr. Amna · Paediatrician</span>
-          </div>
-        </div>
-        <p className="text-sm text-ink-soft">Clinic date {clinicDate} · Emergency? Call 1122</p>
-      </section>
-
-      <section className="relative z-10 flex items-center justify-center p-4 sm:p-8">
-        <div className="pop-in w-full max-w-md rounded-[32px] bg-white p-8 shadow-[0_20px_60px_-20px_#2c2e2a40]">
-          <div className="mb-6 lg:hidden">
-            <Wordmark />
-          </div>
-          <h2 className="text-3xl font-extrabold tracking-[-0.04em]">Sign in</h2>
-          <p className="mt-1 text-sm text-ink-soft">Patients, reception and doctors all sign in here.</p>
-          <form onSubmit={submit} className="mt-6 space-y-3">
+          <form onSubmit={submit} className="rise mt-8 space-y-4" style={{ animationDelay: "120ms" }}>
             <label className="block">
-              <span className="mb-1 block pl-4 text-sm font-semibold">Email</span>
-              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="username" className="field bg-water" />
+              <span className="mb-1.5 block pl-1 text-sm font-semibold">Email</span>
+              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="username" className="field" placeholder="you@shifacare.example" />
             </label>
             <label className="block">
-              <span className="mb-1 block pl-4 text-sm font-semibold">Password</span>
-              <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required autoComplete="current-password" className="field bg-water" />
+              <span className="mb-1.5 block pl-1 text-sm font-semibold">Password</span>
+              <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required autoComplete="current-password" className="field" />
             </label>
-            {error && <p className="pop-in rounded-3xl bg-coral/20 px-4 py-2.5 text-sm font-medium">{error}</p>}
-            <button disabled={busy} className="go w-full justify-center py-3 text-base">
+            {error && (
+              <p role="alert" className="pop rounded-[18px] bg-tomato-soft px-4 py-2.5 text-sm font-medium text-ink">
+                {error}
+              </p>
+            )}
+            <button disabled={busy} className="btn btn-ink w-full py-3.5 text-base">
               {busy ? "Signing in…" : "Sign in"}
+              {!busy && <Arrow />}
             </button>
           </form>
-          <div className="mt-7">
-            <p className="mb-2 text-sm font-semibold">
-              Demo accounts <span className="font-normal text-ink-soft">(password Demo123!)</span>
+
+          <div className="rise mt-9" style={{ animationDelay: "180ms" }}>
+            <p className="text-sm font-semibold">
+              Demo accounts <span className="font-normal text-muted">· tap one, then Sign in · password Demo123!</span>
             </p>
-            <div className="flex flex-wrap gap-2">
-              {DEMO.map((d, i) => (
-                <button
-                  key={d.email}
-                  type="button"
-                  onClick={() => {
-                    setEmail(d.email);
-                    setPassword("Demo123!");
-                  }}
-                  style={{ animationDelay: `${120 + i * 40}ms` }}
-                  className={`capsule pop-in px-3.5 py-1.5 text-sm hover:-translate-y-0.5 ${d.bg} ${email === d.email ? "ring-2 ring-ink ring-offset-2" : ""}`}
-                >
-                  {d.label}
-                </button>
-              ))}
+            {["Patients", "Clinic"].map((g) => (
+              <div key={g} className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="w-16 text-xs text-muted">{g}</span>
+                {DEMO.filter((d) => d.group === g).map((d) => {
+                  const on = email === d.email;
+                  return (
+                    <button
+                      key={d.email}
+                      type="button"
+                      onClick={() => {
+                        setEmail(d.email);
+                        setPassword("Demo123!");
+                      }}
+                      aria-pressed={on}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${on ? "bg-ink text-white" : "bg-chip hover:bg-line"}`}
+                    >
+                      {on && <Tick className="h-3 w-3" />}
+                      {d.label}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="text-sm text-muted">
+          Clinic date {clinicDate} · <b className="text-ink">Emergency? Call 1122</b>
+        </p>
+      </section>
+
+      <aside className="relative hidden flex-col justify-between overflow-hidden rounded-l-[36px] bg-tomato p-10 text-white lg:flex">
+        <h2 className="text-5xl font-extrabold leading-[0.95] tracking-[-0.05em]">
+          Book your doctor
+          <br />
+          the way you talk.
+        </h2>
+        <div className="flex flex-col gap-3 text-[15px]">
+          <div className="pop max-w-[85%] self-end rounded-[20px] rounded-br-md bg-ink px-4 py-3" style={{ animationDelay: "300ms" }}>
+            Book me with the dentist on Wednesday at 4
+          </div>
+          <span className="pop inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-[13px]" style={{ animationDelay: "800ms" }}>
+            <Tick /> Checked Dr. Kashif on Wed 16 Dec
+          </span>
+          <div className="pop max-w-[90%] rounded-[20px] rounded-bl-md bg-white px-4 py-3 text-ink" style={{ animationDelay: "1200ms" }}>
+            <BlurWords text="16:00 with Dr. Kashif is free. Press Confirm and it's yours." animate delay={1300} />
+          </div>
+          <div className="pop rounded-[22px] bg-white p-4 text-ink" style={{ animationDelay: "2100ms" }}>
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Book · Dr. Kashif Mir</div>
+            <div className="mt-1 font-display text-2xl font-extrabold tracking-[-0.03em]">Wed 16 Dec, 16:00</div>
+            <div className="mt-3 flex gap-2">
+              <span className="btn btn-ink flex-1 py-2.5">Confirm</span>
+              <span className="btn btn-chip py-2.5">Not now</span>
             </div>
           </div>
         </div>
-      </section>
+        <p className="text-sm text-white/90">Nothing changes until you press Confirm.</p>
+      </aside>
     </main>
   );
 }

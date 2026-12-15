@@ -1,34 +1,30 @@
 "use client";
+import Link from "next/link";
 import { logout } from "@/lib/client";
-import { Wordmark } from "./ui";
+import { Wordmark, initials } from "./ui";
 
 export default function Header({ clinicDate, userName, roleLabel }: { clinicDate: string; userName: string; roleLabel: string }) {
   return (
-    <header className="relative z-20">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+    <header className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 pb-2 pt-5 sm:px-8">
+      <Link href="/" aria-label="Raabta home">
         <Wordmark />
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="capsule bg-white px-4 py-2 text-sm">
-            <span className="text-ink-soft">Clinic date</span> {clinicDate}
+      </Link>
+      <div className="ml-auto flex flex-wrap items-center gap-1.5">
+        <span className="tab cursor-default hover:bg-chip max-sm:hidden">
+          <span className="text-muted">Clinic date</span> {clinicDate}
+        </span>
+        <span className="inline-flex items-center gap-2 rounded-full bg-chip p-1">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-xs font-bold text-white" aria-hidden>
+            {initials(userName)}
           </span>
-          <span className="capsule bg-lilac py-1.5 pl-4 pr-1.5 text-sm">
-            <span className="leading-tight">
-              {userName}
-              <span className="block text-xs font-normal text-ink-soft">{roleLabel}</span>
-            </span>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-xs font-bold text-white">
-              {userName
-                .replace(/^Dr\.\s*/, "")
-                .split(" ")
-                .map((s) => s[0])
-                .slice(0, 2)
-                .join("")}
-            </span>
+          <span className="pr-1 text-sm leading-tight">
+            <span className="block font-semibold">{userName}</span>
+            <span className="block text-xs text-muted">{roleLabel}</span>
           </span>
-          <button onClick={logout} className="ghost text-sm">
+          <button onClick={logout} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-butter">
             Log out
           </button>
-        </div>
+        </span>
       </div>
     </header>
   );
