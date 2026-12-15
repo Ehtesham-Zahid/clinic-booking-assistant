@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Arrow, BlurWords, CountUp, DoctorDot, Magnet, Reveal, RotatingText, Spotlight, Tick, Wordmark, doctorColor, initials } from "./ui";
-import { ClickSpark, DecryptedText, HeroBackdrop, ScrollVelocity, SplitText, TiltCard, celebrate } from "./fx";
+import { ClickSpark, DecryptedText, ScrollVelocity, SplitText, TiltCard, celebrate } from "./fx";
 
 interface Doc {
   name: string;
@@ -74,46 +74,42 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
         </div>
       </header>
 
-      {/* Hero */}
-      <div className="relative isolate">
-      <HeroBackdrop />
-      <section id="top" className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-14 sm:px-8 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[1.15fr_0.9fr] lg:py-10">
-        <div className="rise">
-          <h1 className="text-[3rem] font-extrabold leading-[0.92] tracking-[-0.06em] sm:text-[4.4rem] xl:text-[5rem]">
-            Book your doctor
-            <br />
-            <RotatingText className="whitespace-nowrap text-tomato" items={["the way you talk.", "in Roman Urdu.", "in one sentence.", "without a queue."]} />
-          </h1>
-          <p className="mt-7 max-w-md text-lg leading-relaxed text-muted">Just say what you need. Raabta checks the real schedule and changes nothing until you confirm.</p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Magnet>
-              <a href={cta.href} className="btn btn-ink px-6 py-3.5 text-base">
-                {cta.label}
-                <Arrow />
-              </a>
-            </Magnet>
-            <a href="#play" className="btn btn-chip px-6 py-3.5 text-base">
-              Try to break it
-            </a>
+      {/* Hero: the sentence is the interface */}
+      <section id="top" className="relative isolate overflow-hidden">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-6 right-4 -z-10 hidden select-none font-urdu text-[13rem] leading-[1.6] text-panel lg:block"
+        >
+          رابطہ
+        </span>
+        <div className="mx-auto flex max-w-7xl flex-col px-5 pb-14 pt-10 sm:px-8 lg:min-h-[calc(100dvh-4.5rem)] lg:pb-12 lg:pt-14">
+          <div className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
+            <div className="rise">
+            <h1 className="text-[2.6rem] font-extrabold leading-[0.95] tracking-[-0.055em] sm:text-[3.6rem]">
+              Book your doctor
+              <br />
+              <span className="text-tomato">the way you talk.</span>
+            </h1>
+            <div className="mt-5 max-w-md">
+              <p className="leading-relaxed text-muted">Type it like you&apos;d text a friend. Raabta reads it, checks the real schedule, and changes nothing until you confirm.</p>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <Magnet>
+                  <a href={cta.href} className="btn btn-ink px-5 py-3">
+                    {cta.label}
+                    <Arrow />
+                  </a>
+                </Magnet>
+                <a href="#play" className="btn btn-chip px-5 py-3">
+                  Try to break it
+                </a>
+              </div>
+            </div>
+            </div>
+            <LiveFeed />
           </div>
-          <p className="mt-5 text-sm text-muted">
-            Demo password <code className="rounded bg-chip px-1.5 py-0.5 font-semibold text-ink">Demo123!</code>
-          </p>
-        </div>
-        <div className="rise relative" style={{ animationDelay: "150ms" }}>
-          <Sticker pos="-left-6 -top-5" tone="bg-butter" r={-8} delay={0}>
-            No double bookings
-          </Sticker>
-          <Sticker pos="-right-3 -top-7" tone="bg-amna" r={6} delay={1.2}>
-            Roman Urdu
-          </Sticker>
-          <Sticker pos="-right-5 bottom-20" tone="bg-nadia text-white" r={-4} delay={2.1}>
-            Confirm first
-          </Sticker>
-          <HeroDemo />
+          <HeroSentence />
         </div>
       </section>
-      </div>
 
       {/* Phrase marquee */}
       <section aria-label="Things patients say" className="space-y-3 bg-ink py-6 text-white">
@@ -391,171 +387,241 @@ function Step({ n, title, body, light = false }: { n: number; title: string; bod
   );
 }
 
-function Sticker({ children, pos, tone, r, delay }: { children: React.ReactNode; pos: string; tone: string; r: number; delay: number }) {
+/** Top-right of the hero: what Raabta has been doing at the clinic today, one new line every couple of seconds. */
+const FEED: { who: string; what: string; tone: string }[] = [
+  { who: "Bilal", what: "moved Thu → Fri, 11:00", tone: "#2f6be8" },
+  { who: "Hira", what: "booked Dr. Amna, Thu 12:30", tone: "#b8e07a" },
+  { who: "Usama", what: "asked for Saturday, took Mon 10:00", tone: "#cf431c" },
+  { who: "Rabia", what: "booked Dr. Kashif, Wed 16:30", tone: "#ff8a5b" },
+  { who: "Dr. Nadia", what: "has 12:00 free again", tone: "#2f6be8" },
+  { who: "Hira", what: "cancelled Fri 15:00", tone: "#ffd166" },
+];
+function LiveFeed() {
+  const [n, setN] = useState(3);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setN((x) => x + 1), 2200);
+    return () => clearInterval(t);
+  }, []);
+  const rows = [0, 1, 2].map((k) => n - k);
   return (
-    <span className={`absolute z-10 hidden sm:block ${pos}`}>
-      <Magnet strength={0.35}>
-        <span className={`bob inline-block cursor-default rounded-full px-4 py-2 font-display text-sm font-bold shadow-[0_10px_24px_-12px_#1e1b1888] ${tone}`} style={{ ["--r" as string]: `${r}deg`, animationDelay: `${delay}s` }}>
-          {children}
+    <div className="rise hidden rounded-[26px] bg-white p-4 shadow-[0_30px_60px_-40px_#1e1b18aa] ring-1 ring-line lg:block" style={{ animationDelay: "160ms" }} aria-hidden>
+      <div className="flex items-center justify-between px-1 pb-3">
+        <span className="font-display text-base font-bold tracking-[-0.02em]">Today at ShifaCare</span>
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+          <span className="pulse h-2 w-2 rounded-full bg-tomato" />
+          live
         </span>
-      </Magnet>
-    </span>
+      </div>
+      <div className="space-y-1.5">
+        {rows.map((id, k) => {
+          const f = FEED[id % FEED.length];
+          return (
+            <div
+              key={id}
+              className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-[opacity,background-color] duration-500 ${k === 0 ? "rise bg-chip" : "bg-transparent"} ${k === 2 ? "opacity-45" : ""}`}
+            >
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: f.tone }} />
+              <span className="min-w-0 flex-1 truncate text-sm">
+                <b className="font-semibold">{f.who}</b> <span className="text-muted">{f.what}</span>
+              </span>
+              <span className="shrink-0 text-xs text-muted">{k === 0 ? "now" : `${k * 2}m`}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex items-center justify-between border-t border-line px-1 pt-3 text-xs text-muted">
+        <span>Every change confirmed by the patient</span>
+        <Tick className="h-4 w-4 text-ink" />
+      </div>
+    </div>
   );
 }
 
-type DayKey = "15" | "16" | "17" | "18" | "19" | "21";
-interface Scenario {
-  chip: string;
-  user: string;
-  status: string;
+/* ---------------- Hero: a sentence types itself, gets read, and becomes a booking ---------------- */
+type Mark = { label: string; bg: string; fg: string; hl: string };
+const M = {
+  nadia: { label: "", bg: "#2f6be8", fg: "#fff", hl: "rgba(47,107,232,.22)" },
+  kashif: { label: "", bg: "#ff8a5b", fg: "#1e1b18", hl: "rgba(255,138,91,.38)" },
+  amna: { label: "", bg: "#b8e07a", fg: "#1e1b18", hl: "rgba(184,224,122,.6)" },
+  butter: { label: "", bg: "#ffd166", fg: "#1e1b18", hl: "rgba(255,209,102,.6)" },
+};
+const mk = (k: keyof typeof M, label: string): Mark => ({ ...M[k], label });
+type Line = {
+  lang: string;
+  words: { t: string; m?: Mark }[];
   reply: string;
-  verb: "Move" | "Book" | "Cancel";
+  verb: string;
   doc: "nadia" | "kashif" | "amna";
-  cardText: string;
-  from?: DayKey;
-  to?: { day: DayKey; time: string };
-  refuse?: DayKey;
-}
-const SCENARIOS: Scenario[] = [
-  { chip: "Move to Friday", user: "Thursday wala appointment Friday kar do", status: "", reply: "Friday 11:00 khali hai. Confirm?", verb: "Move", doc: "nadia", cardText: "Thu 17 → Fri 18, 11:00", from: "17", to: { day: "18", time: "11:00" } },
-  { chip: "Book the dentist", user: "Dentist on Wednesday at 4?", status: "", reply: "Dr. Kashif is free at 16:00. Book it?", verb: "Book", doc: "kashif", cardText: "Wed 16, 16:00", to: { day: "16", time: "16:00" } },
-  { chip: "Saturday?", user: "Saturday ho sakta hai?", status: "", reply: "Closed on Saturdays. Friday 10:00 instead?", verb: "Book", doc: "nadia", cardText: "Fri 18, 10:00", refuse: "19", to: { day: "18", time: "10:00" } },
-  { chip: "Cancel", user: "Cancel my Thursday visit", status: "", reply: "Cancel Thu 17 at 11:00?", verb: "Cancel", doc: "nadia", cardText: "Thu 17, 11:00", from: "17" },
+  card: [string, string?];
+  button: string;
+};
+const LINES: Line[] = [
+  {
+    lang: "Roman Urdu",
+    words: [{ t: "Thursday", m: mk("nadia", "your visit · Thu 17") }, { t: "wala" }, { t: "appointment" }, { t: "Friday", m: mk("butter", "new day · Fri 18") }, { t: "same time", m: mk("amna", "11:00") }, { t: "kar" }, { t: "do" }],
+    reply: "Friday 11:00 khali hai. Confirm karein?",
+    verb: "Move · Dr. Nadia",
+    doc: "nadia",
+    card: ["Thu 17, 11:00", "Fri 18, 11:00"],
+    button: "Confirm",
+  },
+  {
+    lang: "English",
+    words: [{ t: "Book" }, { t: "me" }, { t: "with" }, { t: "the" }, { t: "dentist", m: mk("kashif", "Dr. Kashif") }, { t: "on" }, { t: "Wednesday", m: mk("butter", "Wed 16") }, { t: "at 4", m: mk("amna", "16:00 · free") }],
+    reply: "16:00 with Dr. Kashif is free. Book it?",
+    verb: "Book · Dr. Kashif",
+    doc: "kashif",
+    card: ["Wed 16, 16:00"],
+    button: "Confirm",
+  },
+  {
+    lang: "Mixed",
+    words: [{ t: "Kal", m: mk("butter", "Wed 16") }, { t: "subah", m: mk("amna", "morning") }, { t: "Dr. Amna", m: mk("nadia", "not in on Wednesdays") }, { t: "free" }, { t: "hain?" }],
+    reply: "Dr. Amna Wednesday ko nahi hoti. Thursday 11:00 free hai?",
+    verb: "Book · Dr. Amna",
+    doc: "amna",
+    card: ["Thu 17, 11:00"],
+    button: "Book Thursday",
+  },
 ];
-const HERO_DAYS: { k: DayKey; d: string; docs: ("nadia" | "kashif" | "amna")[]; today?: boolean; closed?: boolean }[] = [
-  { k: "16", d: "Wed", docs: ["nadia", "kashif"] },
-  { k: "17", d: "Thu", docs: ["nadia", "amna"] },
-  { k: "18", d: "Fri", docs: ["nadia", "kashif"] },
-  { k: "19", d: "Sat", docs: [], closed: true },
-];
-const SHORT = { nadia: "Dr. Nadia", kashif: "Dr. Kashif", amna: "Dr. Amna" };
+type HPhase = "type" | "read" | "answer" | "press" | "done" | "out";
 
-/** The hero: a scripted, tappable replay of the real product. */
-function HeroDemo() {
-  const [sc, setSc] = useState(0);
-  const [step, setStep] = useState(0);
+function HeroSentence() {
+  const [li, setLi] = useState(0);
+  const [phase, setPhase] = useState<HPhase>("type");
+  const [chars, setChars] = useState(0);
+  const [marks, setMarks] = useState(0);
+  const btn = useRef<HTMLSpanElement>(null);
+  const line = LINES[li];
+  const text = line.words.map((w) => w.t).join(" ");
+  const marked = line.words.filter((w) => w.m).length;
+
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return void setStep(4);
-    const durations = [700, 1200, 1000, 1500, 1900, 2600];
-    const t = setTimeout(() => {
-      if (step === durations.length - 1) {
-        setSc((s) => (s + 1) % SCENARIOS.length);
-        setStep(0);
-      } else setStep(step + 1);
-    }, durations[step]);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setChars(LINES[0].words.map((w) => w.t).join(" ").length);
+      setMarks(9);
+      setPhase("answer");
+      return;
+    }
+    let t: ReturnType<typeof setTimeout>;
+    if (phase === "type") t = chars < text.length ? setTimeout(() => setChars((c) => c + 1), 20 + Math.random() * 22) : setTimeout(() => setPhase("read"), 220);
+    else if (phase === "read") t = marks < marked ? setTimeout(() => setMarks((m) => m + 1), 280) : setTimeout(() => setPhase("answer"), 200);
+    else if (phase === "answer") t = setTimeout(() => setPhase("press"), 1400);
+    else if (phase === "press") t = setTimeout(() => {
+      setPhase("done");
+      celebrate(btn.current);
+    }, 260);
+    else if (phase === "done") t = setTimeout(() => setPhase("out"), 1300);
+    else t = setTimeout(() => {
+      setLi((i) => (i + 1) % LINES.length);
+      setChars(0);
+      setMarks(0);
+      setPhase("type");
+    }, 300);
     return () => clearTimeout(t);
-  }, [step, sc]);
+  }, [phase, chars, marks, text.length, marked]);
 
-  const s = SCENARIOS[sc];
-  const proposing = step >= 3 && step < 5;
-  const done = step === 5;
-  const c = doctorColor(s.doc);
+  const jump = (i: number) => {
+    setLi(i);
+    setChars(0);
+    setMarks(0);
+    setPhase("type");
+  };
+
+  // render the typed sentence word by word
+  let left = chars;
+  let markNo = 0;
+  const answered = phase === "answer" || phase === "press" || phase === "done";
+  const c = doctorColor(line.doc);
 
   return (
-    <div>
-      <div className="relative grid grid-cols-[1fr_1.05fr] overflow-hidden rounded-[32px] bg-white shadow-[0_40px_80px_-40px_#1e1b1855] ring-1 ring-line" aria-label="Animated preview of Raabta" role="img">
-        <div className="p-4">
-          <div className="font-display text-lg font-extrabold tracking-[-0.03em]">
-            Your week, <span className="text-tomato">Bilal</span>.
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            {HERO_DAYS.map((x) => {
-              const mineHere = x.k === "17" && !(done && s.from === "17");
-              const struck = proposing && s.from === "17" && x.k === "17";
-              const ghost = proposing && s.to?.day === x.k;
-              const landed = done && s.to?.day === x.k;
-              const refused = step >= 3 && s.refuse === x.k;
-              return (
-                <div
-                  key={`${x.k}-${refused ? sc : "n"}`}
-                  className={`flex min-h-[132px] flex-col gap-1.5 rounded-[18px] p-2.5 ${x.today ? "bg-ink text-white" : x.closed ? "day-closed" : "bg-panel"} ${refused ? "shake ring-2 ring-tomato" : ""}`}
-                >
-                  <div className="flex justify-between px-0.5 pb-0.5 font-display text-sm font-bold">
-                    {x.d}
-                    <span className={x.today ? "text-white/70" : "text-muted"}>{x.k}</span>
-                  </div>
-                  {x.docs.map((k) => {
-                    const dc = doctorColor(k);
-                    return (
-                      <span key={k} aria-hidden className="h-2 rounded-full" style={{ background: dc.bg, width: k === "nadia" ? "100%" : "70%" }} />
-                    );
-                  })}
-                  {x.closed && <span className="mt-auto text-xs font-semibold">{refused ? "Closed!" : "Closed"}</span>}
-                  {mineHere && <span className={`mt-1 rounded-lg bg-white px-2 py-1 text-[11px] font-semibold text-ink ring-2 ring-nadia ${struck ? "line-through opacity-45" : ""}`}>You · 11:00</span>}
-                  {ghost && (
-                    <span className="pop blk-ghost mt-1 rounded-lg px-2 py-1 text-[11px] font-semibold" style={{ color: s.doc === "kashif" ? "#b9431a" : "#2f6be8" }}>
-                      You · {s.to!.time}?
-                    </span>
-                  )}
-                  {landed && (
-                    <span className="pop flash mt-1 rounded-lg bg-white px-2 py-1 text-[11px] font-semibold text-ink ring-2" style={{ ["--tw-ring-color" as string]: c.bg }}>
-                      You · {s.to!.time}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <div className="flex min-h-[340px] flex-col gap-2.5 bg-tomato p-5 text-[13.5px] text-white">
-          <div className="flex items-center gap-2 pb-1">
-            <span className={`h-6 w-6 rounded-full bg-butter ${step === 2 ? "pulse" : ""}`} />
-            <span className="font-display text-base font-extrabold">Raabta</span>
-          </div>
-          {step >= 1 && (
-            <div key={`u${sc}`} className="pop max-w-[90%] self-end rounded-[14px] rounded-br-sm bg-ink px-3 py-2">
-              {s.user}
-            </div>
-          )}
-          {step === 2 && (
-            <span className="pop typing inline-flex w-fit gap-1 rounded-full bg-white px-3 py-2 text-tomato">
-              <span />
-              <span />
-              <span />
-            </span>
-          )}
-          {step >= 3 && (
-            <>
-              <div className="pop max-w-[94%] rounded-[14px] rounded-bl-sm bg-white px-3 py-2 text-ink">
-                <BlurWords text={s.reply} animate step={30} />
-              </div>
-            </>
-          )}
-          {step >= 4 && (
-            <div className="pop rounded-[16px] bg-white p-3 text-ink">
-              <div className="flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.08em] text-muted">
-                <DoctorDot name={s.doc} size={6} /> {s.verb} · {SHORT[s.doc]}
-              </div>
-              <div className="font-display text-[15px] font-extrabold">{s.cardText}</div>
-              {step === 4 ? (
-                <div className="mt-2 flex gap-1.5">
-                  <span className={`pulse flex-1 rounded-full py-1.5 text-center text-[11px] font-semibold text-white ${s.verb === "Cancel" ? "bg-tomato" : "bg-ink"}`}>{s.verb === "Cancel" ? "Yes, cancel it" : "Confirm"}</span>
-                  <span className="rounded-full bg-chip px-3 py-1.5 text-[11px] font-semibold">Not now</span>
-                </div>
-              ) : (
-                <div className="mt-1 flex justify-end">
-                  <span className="stamp-in rounded-full border-2 border-[#3f6212] px-2 text-[10px] font-extrabold uppercase tracking-widest text-[#3f6212]">{s.verb === "Cancel" ? "Cancelled" : "Done"}</span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-sm text-muted">Try:</span>
-        {SCENARIOS.map((x, i) => (
+    <div className={`mt-12 flex flex-1 flex-col transition-opacity duration-300 lg:mt-0 lg:justify-center ${phase === "out" ? "opacity-0" : "opacity-100"}`}>
+      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Language">
+        {LINES.map((l, i) => (
           <button
-            key={x.chip}
-            onClick={() => {
-              setSc(i);
-              setStep(1);
-            }}
-            aria-pressed={i === sc}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all duration-300 ${i === sc ? "bg-ink text-white" : "bg-chip hover:-translate-y-0.5 hover:bg-butter"}`}
+            key={l.lang}
+            role="tab"
+            aria-selected={i === li}
+            onClick={() => jump(i)}
+            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${i === li ? "bg-ink text-white" : "bg-chip text-muted hover:text-ink"}`}
           >
-            {x.chip}
+            {l.lang}
           </button>
         ))}
+        <span className="ml-2 hidden text-sm text-muted sm:inline">a patient types:</span>
+      </div>
+
+      <p className="mt-7 min-h-[2.4em] font-display text-[2.3rem] font-extrabold leading-[1.5] tracking-[-0.045em] sm:text-[3.4rem] xl:text-[4.4rem]" aria-label={text}>
+        <span aria-hidden>
+          {line.words.map((w, i) => {
+            const shown = w.t.slice(0, Math.max(0, left));
+            left -= w.t.length + 1;
+            if (!shown) return null;
+            const on = !!w.m && markNo++ < marks;
+            return (
+              <span key={`${li}-${i}`}>
+                <span className="relative inline-block whitespace-nowrap">
+                  {on && (
+                    <span className="hl absolute -inset-x-[0.08em] bottom-[0.12em] -z-10 h-[0.42em] -rotate-1 rounded-[0.12em]" style={{ background: w.m!.hl }} />
+                  )}
+                  {on && (
+                    <span
+                      className="pop absolute bottom-[88%] left-0 whitespace-nowrap rounded-full px-2.5 py-1 font-sans text-[11px] font-bold tracking-normal shadow-[0_8px_18px_-12px_#1e1b18] sm:text-[13px]"
+                      style={{ background: w.m!.bg, color: w.m!.fg }}
+                    >
+                      {w.m!.label}
+                    </span>
+                  )}
+                  {shown}
+                </span>{" "}
+              </span>
+            );
+          })}
+          {phase === "type" && <span className="caret ml-1 inline-block h-[0.8em] w-[0.08em] translate-y-[0.08em] rounded-full bg-tomato" />}
+        </span>
+      </p>
+
+      <div className={`mt-6 flex flex-col gap-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:flex-row sm:items-center ${answered ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`}>
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-tomato">
+            <span className="h-4 w-4 rounded-full bg-butter" />
+          </span>
+          <span className="max-w-xs text-[15px] font-medium leading-snug">{answered && <BlurWords key={li} text={line.reply} animate step={14} />}</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-4 rounded-[22px] bg-white py-3 pl-5 pr-3 shadow-[0_24px_50px_-30px_#1e1b1899] ring-1 ring-line sm:ml-auto">
+          <div>
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+              <span className="h-2 w-2 rounded-full" style={{ background: c.bg }} />
+              {line.verb}
+            </div>
+            <div className="flex items-center gap-2 font-display text-xl font-extrabold tracking-[-0.03em]">
+              {line.card[1] ? (
+                <>
+                  <span className="text-muted line-through decoration-2">{line.card[0]}</span>
+                  <Arrow className="h-4 w-4 text-tomato" />
+                  <span>{line.card[1]}</span>
+                </>
+              ) : (
+                line.card[0]
+              )}
+            </div>
+          </div>
+          <span
+            ref={btn}
+            className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-200 ${
+              phase === "done" ? "bg-amna text-ink" : phase === "press" ? "scale-90 bg-ink text-white" : "pulse bg-ink text-white"
+            }`}
+          >
+            {phase === "done" ? (
+              <>
+                <Tick className="h-4 w-4" /> Booked
+              </>
+            ) : (
+              line.button
+            )}
+          </span>
+        </div>
       </div>
     </div>
   );

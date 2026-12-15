@@ -395,10 +395,8 @@ select.field {
   .bob, .shake, .pop-badge { animation: none !important; }
 }
 
-@keyframes glow-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(60px, -40px) scale(1.12); }
-  66% { transform: translate(-40px, 30px) scale(0.92); }
-}
-.glow { animation: glow-drift 18s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .glow { animation: none !important; } }
+@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.caret { animation: caret-blink 0.9s step-end infinite; }
+@keyframes hl-draw { from { transform: scaleX(0) rotate(-1deg); } to { transform: scaleX(1) rotate(-1deg); } }
+.hl { transform-origin: left center; animation: hl-draw 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .caret, .hl { animation: none !important; } }
