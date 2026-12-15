@@ -33,12 +33,20 @@ async function saveMessage(userId: number, role: "user" | "assistant", content: 
 }
 
 /** Confirm (button or "yes") — shared by the chat and the Confirm endpoint. */
-export async function confirmProposal(user: SessionUser, id: string, emit: Emit) {
+export async function confirmProposal(user: SessionUser, id: string, emit: Emit, urdu = false) {
   emit({ type: "status", text: "Re-checking the slot and saving your change…" });
   const res = await executePending(user, id);
   if (res.ok) {
-    await saveMessage(user.id, "assistant", res.message, { kind: "success", proposalId: id });
-    emit({ type: "message", text: res.message, meta: { kind: "success" } });
+    const c = res.card;
+    const text = !urdu
+      ? res.message
+      : c.type === "RESCHEDULE"
+        ? `Ho gaya! Aap ki appointment ${c.doctorName} ke saath ${c.oldLabel} se ${c.newLabel} par shift kar di gayi hai.`
+        : c.type === "BOOK"
+          ? `Ho gaya! Aap ki appointment ${c.doctorName} ke saath ${c.newLabel} ko book ho gayi hai.`
+          : `Ho gaya! ${c.doctorName} ke saath ${c.oldLabel} wali appointment cancel kar di gayi hai.`;
+    await saveMessage(user.id, "assistant", text, { kind: "success", proposalId: id });
+    emit({ type: "message", text, meta: { kind: "success" } });
     emit({ type: "changed" });
   } else {
     const slots = res.alternatives.length && res.doctor ? { doctorKey: res.doctor.key, doctorName: res.doctor.name, options: res.alternatives } : undefined;
@@ -86,7 +94,7 @@ export async function handleChat(user: SessionUser, textRaw: string, emit: Emit)
 
   // 2) Short yes/no answers to an open proposal are handled deterministically.
   const pending = await latestPending(user.id);
-  if (pending && YES.test(text)) return confirmProposal(user, pending.id, emit);
+  if (pending && YES.test(text)) return confirmProposal(user, pending.id, emit, /\b(haan|han|ji|jee|theek|thik|kar ?do|kar dein|g)\b/i.test(text));
   if (pending && NO.test(text)) return discardProposal(user, pending.id, emit);
 
   // 3) Everything else goes to Claude with tools.
