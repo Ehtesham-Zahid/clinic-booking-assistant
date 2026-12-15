@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Arrow, CountUp, DoctorDot, Magnet, Reveal, RotatingText, Spotlight, Tick, Wordmark, doctorColor, initials } from "./ui";
+import { useEffect, useRef, useState } from "react";
+import { Arrow, BlurWords, CountUp, DoctorDot, Magnet, Reveal, RotatingText, Spotlight, Tick, Wordmark, doctorColor, initials } from "./ui";
+import { ClickSpark, DecryptedText, ScrollVelocity, SplitText, TiltCard, celebrate } from "./fx";
 
 interface Doc {
   name: string;
@@ -36,6 +37,7 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
   const cta = user ? { href: user.home, label: "Open my dashboard" } : { href: "/login", label: "Try the demo" };
   return (
     <div className="overflow-x-clip">
+      <ClickSpark />
       {/* Nav */}
       <header className="sticky top-0 z-40 border-b border-transparent bg-ground/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-5 py-4 sm:px-8">
@@ -46,8 +48,8 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
             <a href="#how" className="hover:text-ink">
               How it works
             </a>
-            <a href="#safe" className="hover:text-ink">
-              Guardrails
+            <a href="#play" className="hover:text-ink">
+              Try it
             </a>
             <a href="#doctors" className="hover:text-ink">
               Doctors
@@ -73,7 +75,7 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
       </header>
 
       {/* Hero */}
-      <section id="top" className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-16">
+      <section id="top" className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:pb-24 lg:pt-14">
         <div className="rise">
           <h1 className="text-[2.9rem] font-extrabold leading-[0.95] tracking-[-0.055em] sm:text-[4.2rem] xl:text-[4.6rem]">
             Book your doctor
@@ -91,28 +93,32 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
                 <Arrow />
               </a>
             </Magnet>
-            <a href="#how" className="btn btn-chip px-6 py-3.5 text-base">
-              See how it works
+            <a href="#play" className="btn btn-chip px-6 py-3.5 text-base">
+              Try to break it
             </a>
           </div>
           <p className="mt-5 text-sm text-muted">
             Eight demo accounts ready · password <code className="rounded bg-chip px-1.5 py-0.5 font-semibold text-ink">Demo123!</code>
           </p>
         </div>
-        <div className="rise" style={{ animationDelay: "150ms" }}>
+        <div className="rise relative" style={{ animationDelay: "150ms" }}>
+          <Sticker pos="-left-6 -top-5" tone="bg-butter" r={-8} delay={0}>
+            Never double-books
+          </Sticker>
+          <Sticker pos="-right-3 -top-7" tone="bg-amna" r={6} delay={1.2}>
+            Roman Urdu welcome
+          </Sticker>
+          <Sticker pos="-right-5 bottom-20" tone="bg-nadia text-white" r={-4} delay={2.1}>
+            Confirm first, always
+          </Sticker>
           <HeroDemo />
         </div>
       </section>
 
       {/* Phrase marquee */}
-      <section aria-label="Things patients say" className="overflow-hidden bg-ink py-5 text-white">
-        <div className="marquee flex w-max gap-3">
-          {[...PHRASES, ...PHRASES].map((p, i) => (
-            <span key={i} aria-hidden={i >= PHRASES.length} className="whitespace-nowrap rounded-full bg-white/10 px-5 py-2.5 font-display text-lg font-semibold">
-              &ldquo;{p}&rdquo;
-            </span>
-          ))}
-        </div>
+      <section aria-label="Things patients say" className="space-y-3 bg-ink py-6 text-white">
+        <ScrollVelocity items={PHRASES.slice(0, 4).map((p) => `“${p}”`)} />
+        <ScrollVelocity items={PHRASES.slice(4).map((p) => `“${p}”`)} direction={-1} />
       </section>
 
       {/* Numbers */}
@@ -136,7 +142,7 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
       <section id="how" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 sm:px-8 lg:py-20">
         <Reveal>
           <h2 className="max-w-3xl text-4xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-6xl">
-            Three steps. <span className="text-tomato">The last one is yours.</span>
+            <SplitText text="Three steps." /> <SplitText className="text-tomato" text="The last one is yours." delay={150} />
           </h2>
         </Reveal>
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
@@ -175,14 +181,50 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
         </div>
       </section>
 
+      {/* Playground */}
+      <section id="play" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 sm:px-8 lg:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <h2 className="max-w-3xl text-4xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-6xl">
+              <SplitText text="Go on," /> <SplitText className="text-tomato" text="try to break it." delay={120} />
+            </h2>
+            <p className="mt-4 max-w-xl text-lg text-muted">Drag your appointment anywhere on the week, or tap a day. Raabta&apos;s real rules answer back. Can you find all six?</p>
+          </div>
+        </div>
+        <Reveal className="mt-10">
+          <Playground />
+        </Reveal>
+      </section>
+
+      {/* Languages */}
+      <section className="bg-panel">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-24">
+          <div>
+            <h2 className="text-4xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-6xl">
+              <SplitText text="Speaks the way" /> <SplitText className="text-tomato" text="your family does." delay={150} />
+            </h2>
+            <p className="mt-4 max-w-md text-lg text-muted">English, Roman Urdu, or both in one sentence. Raabta answers in the language you used.</p>
+            <div className="mt-8 inline-flex items-baseline gap-3 rounded-[22px] bg-white px-5 py-4">
+              <span className="font-urdu text-3xl text-tomato" lang="ur" dir="rtl">
+                رابطہ
+              </span>
+              <span className="text-muted">
+                <b className="text-ink">raabta</b> · noun · connection, keeping in touch
+              </span>
+            </div>
+          </div>
+          <LanguageSwitch />
+        </div>
+      </section>
+
       {/* Guardrails */}
       <section id="safe" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 sm:px-8 lg:py-20">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <Reveal>
             <h2 className="text-4xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-6xl">
-              Friendly in the chat.
+              <SplitText text="Friendly in the chat." />
               <br />
-              <span className="text-tomato">Strict about the schedule.</span>
+              <SplitText className="text-tomato" text="Strict about the schedule." delay={200} />
             </h2>
             <p className="mt-5 max-w-md text-lg text-muted">The AI talks. The clinic&apos;s rules decide. Every booking goes through the same checks, whether it comes from Raabta or the front desk.</p>
           </Reveal>
@@ -210,7 +252,7 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
       <section id="doctors" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 sm:px-8 lg:py-20">
         <Reveal>
           <h2 className="text-4xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-6xl">
-            Three doctors. <span className="text-tomato">One week wall.</span>
+            <SplitText text="Three doctors." /> <SplitText className="text-tomato" text="One week wall." delay={150} />
           </h2>
           <p className="mt-4 max-w-xl text-lg text-muted">Each doctor has a colour. You&apos;ll see the same colours on your week, so you can tell who is in on which day at a glance.</p>
         </Reveal>
@@ -219,7 +261,7 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
             const c = doctorColor(d.name);
             return (
               <Reveal key={d.name} delay={i * 90}>
-                <div className="flex h-full min-h-72 flex-col rounded-[28px] p-6 transition-transform duration-300 hover:-translate-y-1" style={{ background: c.bg, color: c.fg }}>
+                <TiltCard className="flex h-full min-h-72 flex-col rounded-[28px] p-6" style={{ background: c.bg, color: c.fg }}>
                   <div className="grid h-14 w-14 place-items-center rounded-full bg-white font-display text-xl font-extrabold text-ink">{initials(d.name)}</div>
                   <div className="mt-auto pt-10">
                     <div className="font-display text-3xl font-extrabold tracking-[-0.035em]">{d.name}</div>
@@ -238,7 +280,7 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
                       {d.start} – {d.end} · 30-minute visits
                     </div>
                   </div>
-                </div>
+                </TiltCard>
               </Reveal>
             );
           })}
@@ -251,7 +293,7 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
           <Reveal>
             <h2 className="max-w-3xl text-4xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-6xl">
-              One booking. <span className="text-tomato">Three screens</span> that agree.
+              <SplitText text="One booking." /> <SplitText className="text-tomato" text="Three screens" delay={120} /> <SplitText text="that agree." delay={260} />
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-3 lg:grid-cols-3">
@@ -284,7 +326,7 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
       <section id="faq" className="mx-auto grid max-w-7xl scroll-mt-24 gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:py-24">
         <Reveal>
           <h2 className="text-4xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-6xl">
-            Questions, <span className="text-tomato">answered.</span>
+            <SplitText text="Questions," /> <SplitText className="text-tomato" text="answered." delay={120} />
           </h2>
           <p className="mt-4 text-lg text-muted">Anything else? Ask Raabta. It&apos;s the whole point.</p>
         </Reveal>
@@ -311,9 +353,9 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
           <Reveal className="flex flex-wrap items-end justify-between gap-8">
             <div>
               <h2 className="text-5xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-7xl">
-                Your week is
+                <SplitText text="Your week is" />
                 <br />
-                waiting.
+                <SplitText text="waiting." delay={180} />
               </h2>
               <p className="mt-4 max-w-md text-lg text-white/90">Sign in as Bilal, try &ldquo;Friday same time kar do&rdquo;, and watch the wall update.</p>
             </div>
@@ -349,96 +391,430 @@ function Step({ n, title, body, light = false }: { n: number; title: string; bod
   );
 }
 
-/** A looping, scripted replay of the real product: a week wall plus the Raabta panel. */
+function Sticker({ children, pos, tone, r, delay }: { children: React.ReactNode; pos: string; tone: string; r: number; delay: number }) {
+  return (
+    <span className={`absolute z-10 hidden sm:block ${pos}`}>
+      <Magnet strength={0.35}>
+        <span className={`bob inline-block cursor-default rounded-full px-4 py-2 font-display text-sm font-bold shadow-[0_10px_24px_-12px_#1e1b1888] ${tone}`} style={{ ["--r" as string]: `${r}deg`, animationDelay: `${delay}s` }}>
+          {children}
+        </span>
+      </Magnet>
+    </span>
+  );
+}
+
+type DayKey = "15" | "16" | "17" | "18" | "19" | "21";
+interface Scenario {
+  chip: string;
+  user: string;
+  status: string;
+  reply: string;
+  verb: "Move" | "Book" | "Cancel";
+  doc: "nadia" | "kashif" | "amna";
+  cardText: string;
+  from?: DayKey;
+  to?: { day: DayKey; time: string };
+  refuse?: DayKey;
+}
+const SCENARIOS: Scenario[] = [
+  { chip: "Friday same time kar do", user: "Thursday wala appointment Friday same time kar do", status: "Checked Dr. Nadia, Fri 18 Dec", reply: "Friday 11:00 khali hai. Confirm karein?", verb: "Move", doc: "nadia", cardText: "Thu 17 → Fri 18, 11:00", from: "17", to: { day: "18", time: "11:00" } },
+  { chip: "Dentist on Wednesday at 4", user: "Book me with the dentist on Wednesday at 4", status: "Checked Dr. Kashif, Wed 16 Dec", reply: "16:00 with Dr. Kashif is free. Book it?", verb: "Book", doc: "kashif", cardText: "Wed 16, 16:00", to: { day: "16", time: "16:00" } },
+  { chip: "Saturday morning?", user: "Can I come on Saturday morning?", status: "Checked clinic days", reply: "We're closed on Saturdays. Dr. Nadia has 10:00 free on Monday 21. Want that?", verb: "Book", doc: "nadia", cardText: "Mon 21, 10:00", refuse: "19", to: { day: "21", time: "10:00" } },
+  { chip: "Cancel my Thursday", user: "Cancel my Thursday appointment please", status: "Found your Thu 17 Dec 11:00", reply: "Cancel your visit with Dr. Nadia on Thu 17 at 11:00?", verb: "Cancel", doc: "nadia", cardText: "Thu 17, 11:00", from: "17" },
+];
+const HERO_DAYS: { k: DayKey; d: string; docs: ("nadia" | "kashif" | "amna")[]; today?: boolean; closed?: boolean }[] = [
+  { k: "15", d: "Tue", docs: ["nadia", "amna"], today: true },
+  { k: "16", d: "Wed", docs: ["nadia", "kashif"] },
+  { k: "17", d: "Thu", docs: ["nadia", "amna"] },
+  { k: "18", d: "Fri", docs: ["nadia", "kashif"] },
+  { k: "19", d: "Sat", docs: [], closed: true },
+  { k: "21", d: "Mon", docs: ["nadia", "kashif"] },
+];
+const SHORT = { nadia: "Dr. Nadia", kashif: "Dr. Kashif", amna: "Dr. Amna" };
+
+/** The hero: a scripted, tappable replay of the real product. */
 function HeroDemo() {
+  const [sc, setSc] = useState(0);
   const [step, setStep] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return void setStep(4);
-    const durations = [900, 1300, 1100, 1500, 2200, 2600];
-    const t = setTimeout(() => setStep((s) => (s + 1) % durations.length), durations[step]);
+    const durations = [700, 1200, 1000, 1500, 1900, 2600];
+    const t = setTimeout(() => {
+      if (step === durations.length - 1) {
+        setSc((s) => (s + 1) % SCENARIOS.length);
+        setStep(0);
+      } else setStep(step + 1);
+    }, durations[step]);
     return () => clearTimeout(t);
-  }, [step]);
+  }, [step, sc]);
 
-  const moving = step >= 3 && step < 5;
-  const moved = step === 5;
-  const days = [
-    { d: "Tue", n: 15, today: true, docs: ["amna", "nadia"] },
-    { d: "Wed", n: 16, docs: ["nadia", "kashif"] },
-    { d: "Thu", n: 17, docs: ["nadia", "amna"], mine: !moved },
-    { d: "Fri", n: 18, docs: ["nadia", "kashif"], ghost: moving, mine: moved },
-  ];
-  const short: Record<string, string> = { nadia: "Dr. Nadia", kashif: "Dr. Kashif", amna: "Dr. Amna" };
+  const s = SCENARIOS[sc];
+  const proposing = step >= 3 && step < 5;
+  const done = step === 5;
+  const c = doctorColor(s.doc);
 
   return (
-    <div className="relative grid grid-cols-[1fr_1.05fr] overflow-hidden rounded-[32px] bg-white shadow-[0_40px_80px_-40px_#1e1b1855] ring-1 ring-line" aria-label="Animated preview of Raabta" role="img">
-      <div className="p-4">
-        <div className="font-display text-lg font-extrabold tracking-[-0.03em]">
-          Your week, <span className="text-tomato">Bilal</span>.
+    <div>
+      <div className="relative grid grid-cols-[1fr_1.05fr] overflow-hidden rounded-[32px] bg-white shadow-[0_40px_80px_-40px_#1e1b1855] ring-1 ring-line" aria-label="Animated preview of Raabta" role="img">
+        <div className="p-4">
+          <div className="font-display text-lg font-extrabold tracking-[-0.03em]">
+            Your week, <span className="text-tomato">Bilal</span>.
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-1.5">
+            {HERO_DAYS.map((x) => {
+              const mineHere = x.k === "17" && !(done && s.from === "17");
+              const struck = proposing && s.from === "17" && x.k === "17";
+              const ghost = proposing && s.to?.day === x.k;
+              const landed = done && s.to?.day === x.k;
+              const refused = step >= 3 && s.refuse === x.k;
+              return (
+                <div
+                  key={`${x.k}-${refused ? sc : "n"}`}
+                  className={`flex min-h-28 flex-col gap-1 rounded-[14px] p-1.5 ${x.today ? "bg-ink text-white" : x.closed ? "day-closed" : "bg-panel"} ${refused ? "shake ring-2 ring-tomato" : ""}`}
+                >
+                  <div className="flex justify-between px-0.5 text-[11px] font-bold">
+                    {x.d}
+                    <span className={x.today ? "text-white/70" : "text-muted"}>{x.k}</span>
+                  </div>
+                  {x.docs.map((k) => {
+                    const dc = doctorColor(k);
+                    return (
+                      <span key={k} className="truncate rounded-md px-1 py-0.5 text-[9.5px] font-semibold" style={{ background: dc.bg, color: dc.fg }}>
+                        {SHORT[k]}
+                      </span>
+                    );
+                  })}
+                  {x.closed && <span className="mt-auto text-[10px] font-semibold">{refused ? "Closed!" : "Closed"}</span>}
+                  {mineHere && <span className={`rounded-md bg-white px-1 py-0.5 text-[9.5px] font-semibold text-ink ring-2 ring-nadia ${struck ? "line-through opacity-45" : ""}`}>You · 11:00</span>}
+                  {ghost && (
+                    <span className="pop blk-ghost rounded-md px-1 py-0.5 text-[9.5px] font-semibold" style={{ color: s.doc === "kashif" ? "#b9431a" : "#2f6be8" }}>
+                      You · {s.to!.time}?
+                    </span>
+                  )}
+                  {landed && (
+                    <span className="pop flash rounded-md bg-white px-1 py-0.5 text-[9.5px] font-semibold text-ink ring-2" style={{ ["--tw-ring-color" as string]: c.bg }}>
+                      You · {s.to!.time}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {days.map((x) => (
-            <div key={x.n} className={`flex min-h-32 flex-col gap-1 rounded-[16px] p-2 ${x.today ? "bg-ink text-white" : "bg-panel"}`}>
-              <div className="flex justify-between text-xs font-bold">
-                {x.d}
-                <span className={x.today ? "text-white/70" : "text-muted"}>{x.n}</span>
-              </div>
-              {x.docs.map((k) => {
-                const c = doctorColor(k);
-                return (
-                  <span key={k} className="rounded-lg px-1.5 py-1 text-[10px] font-semibold" style={{ background: c.bg, color: c.fg }}>
-                    {short[k]}
-                  </span>
-                );
-              })}
-              {x.mine && (
-                <span key={`m${moved}`} className={`pop rounded-lg bg-white px-1.5 py-1 text-[10px] font-semibold text-ink ring-2 ring-nadia ${moving && x.n === 17 ? "line-through opacity-45" : ""} ${moved ? "flash" : ""}`}>
-                  You · 11:00
-                </span>
-              )}
-              {x.ghost && <span className="pop blk-ghost rounded-lg px-1.5 py-1 text-[10px] font-semibold text-nadia">You · 11:00?</span>}
+        <div className="flex min-h-[360px] flex-col gap-2 bg-tomato p-4 text-[12.5px] text-white">
+          <div className="flex items-center gap-2 pb-1">
+            <span className={`h-6 w-6 rounded-full bg-butter ${step === 2 ? "pulse" : ""}`} />
+            <span className="font-display text-base font-extrabold">Raabta</span>
+          </div>
+          {step >= 1 && (
+            <div key={`u${sc}`} className="pop max-w-[90%] self-end rounded-[14px] rounded-br-sm bg-ink px-3 py-2">
+              {s.user}
             </div>
-          ))}
+          )}
+          {step === 2 && (
+            <span className="pop typing inline-flex w-fit gap-1 rounded-full bg-white px-3 py-2 text-tomato">
+              <span />
+              <span />
+              <span />
+            </span>
+          )}
+          {step >= 3 && (
+            <>
+              <span className="pop inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px]">
+                <Tick className="h-3 w-3" /> {s.status}
+              </span>
+              <div className="pop max-w-[94%] rounded-[14px] rounded-bl-sm bg-white px-3 py-2 text-ink">
+                <BlurWords text={s.reply} animate step={30} />
+              </div>
+            </>
+          )}
+          {step >= 4 && (
+            <div className="pop rounded-[16px] bg-white p-3 text-ink">
+              <div className="flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.08em] text-muted">
+                <DoctorDot name={s.doc} size={6} /> {s.verb} · {SHORT[s.doc]}
+              </div>
+              <div className="font-display text-[15px] font-extrabold">{s.cardText}</div>
+              {step === 4 ? (
+                <div className="mt-2 flex gap-1.5">
+                  <span className={`pulse flex-1 rounded-full py-1.5 text-center text-[11px] font-semibold text-white ${s.verb === "Cancel" ? "bg-tomato" : "bg-ink"}`}>{s.verb === "Cancel" ? "Yes, cancel it" : "Confirm"}</span>
+                  <span className="rounded-full bg-chip px-3 py-1.5 text-[11px] font-semibold">Not now</span>
+                </div>
+              ) : (
+                <div className="mt-1 flex justify-end">
+                  <span className="stamp-in rounded-full border-2 border-[#3f6212] px-2 text-[10px] font-extrabold uppercase tracking-widest text-[#3f6212]">{s.verb === "Cancel" ? "Cancelled" : "Done"}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
-      <div className="flex min-h-[340px] flex-col gap-2 bg-tomato p-4 text-[12.5px] text-white">
-        <div className="flex items-center gap-2 pb-1">
-          <span className={`h-6 w-6 rounded-full bg-butter ${step === 2 ? "pulse" : ""}`} />
-          <span className="font-display text-base font-extrabold">Raabta</span>
-        </div>
-        {step >= 1 && <div className="pop max-w-[90%] self-end rounded-[14px] rounded-br-sm bg-ink px-3 py-2">Thursday wala appointment Friday same time kar do</div>}
-        {step === 2 && (
-          <span className="pop typing inline-flex w-fit gap-1 rounded-full bg-white px-3 py-2 text-tomato">
-            <span />
-            <span />
-            <span />
+      <div className="mt-4 flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-sm text-muted">Tap one to try it:</span>
+        {SCENARIOS.map((x, i) => (
+          <button
+            key={x.chip}
+            onClick={() => {
+              setSc(i);
+              setStep(1);
+            }}
+            aria-pressed={i === sc}
+            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all duration-300 ${i === sc ? "bg-ink text-white" : "bg-chip hover:-translate-y-0.5 hover:bg-butter"}`}
+          >
+            {x.chip}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Playground: drag the appointment, meet the rules ---------------- */
+type Rule = "past" | "weekend" | "hours" | "boundary" | "taken" | "confirmed";
+const RULES: { k: Rule; label: string }[] = [
+  { k: "past", label: "In the past" },
+  { k: "weekend", label: "Weekend" },
+  { k: "hours", label: "Outside hours" },
+  { k: "boundary", label: "Odd time" },
+  { k: "taken", label: "Already taken" },
+  { k: "confirmed", label: "Confirmed move" },
+];
+const PDAYS = [
+  { n: 14, wd: "Mon", long: "Monday 14", past: true },
+  { n: 15, wd: "Tue", long: "Tuesday 15", today: true },
+  { n: 16, wd: "Wed", long: "Wednesday 16" },
+  { n: 17, wd: "Thu", long: "Thursday 17" },
+  { n: 18, wd: "Fri", long: "Friday 18" },
+  { n: 19, wd: "Sat", long: "Saturday 19", closed: true },
+  { n: 20, wd: "Sun", long: "Sunday 20", closed: true },
+];
+const TIMES = ["09:30", "11:00", "12:15"];
+
+function Playground() {
+  const [at, setAt] = useState({ day: 17, time: "11:00" });
+  const [time, setTime] = useState("11:00");
+  const [over, setOver] = useState<number | null>(null);
+  const [proposal, setProposal] = useState<{ day: number; time: string } | null>(null);
+  const [msg, setMsg] = useState<{ text: string; tone: "idle" | "no" | "ok" | "done"; id: number }>({ text: "Drag the white “You” block to another day. Pick a time first if you like.", tone: "idle", id: 0 });
+  const [found, setFound] = useState<Set<Rule>>(new Set());
+  const [bump, setBump] = useState<{ day: number; id: number } | null>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
+
+  const say = (text: string, tone: "no" | "ok" | "done") => setMsg((m) => ({ text, tone, id: m.id + 1 }));
+  const hit = (r: Rule) =>
+    setFound((f) => {
+      if (f.has(r)) return f;
+      const n = new Set(f).add(r);
+      if (n.size === RULES.length) setTimeout(() => celebrate(badgeRef.current), 200);
+      return n;
+    });
+
+  const attempt = (day: number) => {
+    const d = PDAYS.find((x) => x.n === day)!;
+    setProposal(null);
+    const no = (rule: Rule, text: string) => {
+      hit(rule);
+      say(text, "no");
+      setBump({ day, id: Date.now() });
+    };
+    if (day === at.day && time === at.time) return say("It's already there. Try another day, or change the time.", "no");
+    if (d.past) return no("past", `${d.long} December is in the past. I can only book from today onwards.`);
+    if (d.closed) return no("weekend", `The clinic is closed on ${d.wd === "Sat" ? "Saturdays" : "Sundays"}. Dr. Nadia is back on Monday at 10:00.`);
+    if (time === "09:30") return no("hours", "Dr. Nadia sees patients from 10:00 to 13:00, so 09:30 is too early. 10:00 is the first slot.");
+    if (time === "12:15") return no("boundary", "Visits start on the hour or the half hour. 12:00 or 12:30 would work.");
+    if (day === 16 && time === "11:00") return no("taken", "11:00 on Wednesday 16 is already booked by another patient. 10:30 and 11:30 are free.");
+    setProposal({ day, time });
+    say(`${d.long} December at ${time} is free with Dr. Nadia. Shall I move it?`, "ok");
+  };
+
+  const confirm = () => {
+    if (!proposal) return;
+    setAt(proposal);
+    setProposal(null);
+    hit("confirmed");
+    say("Done! Your visit is moved. Reception can already see it.", "done");
+  };
+
+  const reset = () => {
+    setAt({ day: 17, time: "11:00" });
+    setTime("11:00");
+    setProposal(null);
+    setFound(new Set());
+    setMsg({ text: "Fresh start. Drag the white “You” block somewhere.", tone: "idle", id: msg.id + 1 });
+  };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+      <div className="rounded-[28px] border border-line bg-white p-4 sm:p-5">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold">Time</span>
+          {TIMES.map((t) => (
+            <button key={t} onClick={() => setTime(t)} aria-pressed={time === t} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold tabular-nums transition-colors ${time === t ? "bg-ink text-white" : "bg-chip hover:bg-line"}`}>
+              {t}
+            </button>
+          ))}
+          <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted">
+            <DoctorDot name="nadia" size={9} /> Dr. Nadia · Mon–Fri 10:00–13:00
           </span>
-        )}
-        {step >= 3 && (
-          <>
-            <span className="pop inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px]">
-              <Tick className="h-3 w-3" /> Checked Dr. Nadia, Fri 18 Dec
-            </span>
-            <div className="pop max-w-[92%] rounded-[14px] rounded-bl-sm bg-white px-3 py-2 text-ink">Friday 11:00 khali hai. Confirm karein?</div>
-          </>
-        )}
-        {step >= 4 && (
-          <div className="pop rounded-[16px] bg-white p-3 text-ink">
-            <div className="flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.08em] text-muted">
-              <DoctorDot name="nadia" size={6} /> Move · Dr. Nadia
+        </div>
+        <div className="-mx-1 overflow-x-auto px-1 pb-1">
+          <div className="grid min-w-[620px] grid-cols-7 gap-2">
+            {PDAYS.map((d) => {
+              const mine = at.day === d.n;
+              const ghost = proposal?.day === d.n;
+              return (
+                <div
+                  key={`${d.n}-${bump?.day === d.n ? bump.id : 0}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Move to ${d.long} at ${time}`}
+                  onClick={() => attempt(d.n)}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), attempt(d.n))}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setOver(d.n);
+                  }}
+                  onDragLeave={() => setOver((o) => (o === d.n ? null : o))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setOver(null);
+                    attempt(d.n);
+                  }}
+                  className={`flex min-h-48 cursor-pointer flex-col gap-1.5 rounded-[18px] p-2 transition-[transform,box-shadow] duration-200 ${d.today ? "bg-ink text-white" : d.closed ? "day-closed" : "bg-panel"} ${d.past ? "opacity-55" : ""} ${over === d.n ? "-translate-y-1 shadow-[0_0_0_3px_#ffd166]" : "hover:-translate-y-0.5"} ${bump?.day === d.n ? "shake" : ""}`}
+                >
+                  <div className="flex justify-between px-0.5 text-sm font-bold">
+                    {d.wd}
+                    <span className={d.today ? "text-white/70" : "text-muted"}>{d.n}</span>
+                  </div>
+                  {!d.closed && <span className="blk bg-nadia text-[11px] text-white">Dr. Nadia</span>}
+                  {d.n === 16 && <span className="blk bg-white/70 text-[11px] text-muted">11:00 booked</span>}
+                  {mine && (
+                    <div
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData("text/plain", "visit");
+                        e.dataTransfer.effectAllowed = "move";
+                      }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="blk cursor-grab bg-white text-[11px] text-ink ring-2 ring-nadia active:cursor-grabbing"
+                      title="Drag me"
+                    >
+                      You · {at.time}
+                      <span className="block font-medium text-muted">drag me</span>
+                    </div>
+                  )}
+                  {ghost && (
+                    <span className="blk blk-ghost pop text-[11px] text-nadia">
+                      You · {proposal!.time}?
+                    </span>
+                  )}
+                  <span className={`mt-auto text-[10.5px] ${d.today ? "text-white/70" : "text-muted"}`}>{d.closed ? "Closed" : d.past ? "Past" : d.today ? "Today" : ""}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-3 rounded-[28px] bg-tomato p-5 text-white">
+        <div className="flex items-center gap-2">
+          <span className={`h-7 w-7 rounded-full bg-butter ${msg.tone === "ok" ? "pulse" : ""}`} />
+          <span className="font-display text-xl font-extrabold">Raabta</span>
+        </div>
+        <div key={msg.id} className={`pop rounded-[18px] rounded-bl-md bg-white px-4 py-3 leading-relaxed text-ink ${msg.tone === "no" ? "ring-4 ring-butter" : ""}`}>
+          <BlurWords text={msg.text} animate={msg.id > 0} step={22} />
+        </div>
+        {proposal && (
+          <div className="pop rounded-[20px] bg-white p-4 text-ink">
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Move · Dr. Nadia Rehman</div>
+            <div className="mt-1 font-display text-xl font-extrabold tracking-[-0.02em]">
+              {PDAYS.find((d) => d.n === at.day)!.wd} {at.day} → {PDAYS.find((d) => d.n === proposal.day)!.wd} {proposal.day}, {proposal.time}
             </div>
-            <div className="font-display text-[15px] font-extrabold">Thu 17 → Fri 18, 11:00</div>
-            {step === 4 ? (
-              <div className="mt-2 flex gap-1.5">
-                <span className="flex-1 rounded-full bg-ink py-1.5 text-center text-[11px] font-semibold text-white">Confirm</span>
-                <span className="rounded-full bg-chip px-3 py-1.5 text-[11px] font-semibold">Not now</span>
-              </div>
-            ) : (
-              <div className="mt-1 flex justify-end">
-                <span className="stamp-in rounded-full border-2 border-[#3f6212] px-2 text-[10px] font-extrabold uppercase tracking-widest text-[#3f6212]">Done</span>
-              </div>
-            )}
+            <div className="mt-3 flex gap-2">
+              <button onClick={confirm} className="btn btn-ink flex-1 py-2.5">
+                Confirm
+              </button>
+              <button onClick={() => (setProposal(null), say("No problem, nothing changed.", "no"))} className="btn btn-chip py-2.5">
+                Not now
+              </button>
+            </div>
           </div>
         )}
+        <div ref={badgeRef} className="mt-auto rounded-[20px] bg-white/12 p-4 ring-1 ring-white/25">
+          <div className="flex items-center justify-between text-sm font-semibold">
+            <span>
+              Rules found <b className="font-display text-lg">{found.size}</b>/6
+            </span>
+            {found.size > 0 && (
+              <button onClick={reset} className="rounded-full bg-white/15 px-3 py-1 text-xs hover:bg-white hover:text-ink">
+                Reset
+              </button>
+            )}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {RULES.map((r) => {
+              const on = found.has(r.k);
+              return (
+                <span key={`${r.k}${on}`} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${on ? "pop-badge bg-butter text-ink" : "bg-white/10 text-white/80"}`}>
+                  {on && <Tick className="h-3 w-3" />}
+                  {r.label}
+                </span>
+              );
+            })}
+          </div>
+          {found.size === RULES.length && <p className="pop mt-3 text-sm font-semibold">All six! That&apos;s every rule Raabta checks before anything is booked.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Language switch ---------------- */
+const LANGS = {
+  English: { u: "I'm busy the day after tomorrow. Can you move my appointment to Friday, same time?", r: "Friday 18 December at 11:00 is free with Dr. Nadia. Shall I move it?" },
+  "Roman Urdu": { u: "Parson busy hoon, appointment Friday same time kar do.", r: "Friday 18 December, 11 baje Dr. Nadia ke saath khali hai. Confirm karein?" },
+  Mixed: { u: "Kal nahi ho sakta, can we do Friday morning instead?", r: "Friday subah 10:00 aur 11:00 dono free hain. Kaunsa time chahiye?" },
+};
+type Lang = keyof typeof LANGS;
+
+function LanguageSwitch() {
+  const [lang, setLang] = useState<Lang>("Roman Urdu");
+  const [auto, setAuto] = useState(true);
+  useEffect(() => {
+    if (!auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const keys = Object.keys(LANGS) as Lang[];
+    const t = setInterval(() => setLang((l) => keys[(keys.indexOf(l) + 1) % keys.length]), 3800);
+    return () => clearInterval(t);
+  }, [auto]);
+  const keys = Object.keys(LANGS) as Lang[];
+  return (
+    <div className="rounded-[32px] bg-tomato p-5 text-white sm:p-7">
+      <div className="relative mb-6 grid grid-cols-3 rounded-full bg-white/15 p-1" role="tablist" aria-label="Language">
+        <span aria-hidden className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-white transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)]" style={{ transform: `translateX(${keys.indexOf(lang) * 100}%)` }} />
+        {keys.map((k) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={lang === k}
+            onClick={() => {
+              setAuto(false);
+              setLang(k);
+            }}
+            className={`relative z-10 rounded-full py-2 text-sm font-semibold transition-colors ${lang === k ? "text-ink" : "text-white"}`}
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+      <div className="flex min-h-56 flex-col gap-3 text-[15px]">
+        <div className="max-w-[88%] self-end rounded-[20px] rounded-br-md bg-ink px-4 py-3">
+          <DecryptedText text={LANGS[lang].u} />
+        </div>
+        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-[13px]">
+          <Tick /> Checked Dr. Nadia on Fri 18 Dec
+        </span>
+        <div className="max-w-[92%] rounded-[20px] rounded-bl-md bg-white px-4 py-3 text-ink">
+          <DecryptedText text={LANGS[lang].r} />
+        </div>
       </div>
     </div>
   );
