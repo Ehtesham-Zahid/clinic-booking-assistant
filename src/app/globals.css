@@ -394,3 +394,11 @@ select.field {
 @media (prefers-reduced-motion: reduce) {
   .bob, .shake, .pop-badge { animation: none !important; }
 }
+
+@keyframes glow-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(60px, -40px) scale(1.12); }
+  66% { transform: translate(-40px, 30px) scale(0.92); }
+}
+.glow { animation: glow-drift 18s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none !important; } }

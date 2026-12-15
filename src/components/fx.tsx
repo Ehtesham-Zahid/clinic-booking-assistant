@@ -198,3 +198,94 @@ export function ScrollVelocity({ items, direction = 1, className = "" }: { items
     </div>
   );
 }
+
+/** HeroBackdrop: a quiet, living background for the hero. A dot grid ripples slowly and blooms
+ *  in tomato around the cursor (React Bits "Dot Grid" style), soft doctor-coloured glows drift,
+ *  and a few faint appointment chips float by. */
+const CHIPS = [
+  { t: "10:00", x: "4%", y: "14%", c: "#2f6be8", r: -6, d: 0 },
+  { t: "Thu 11:00", x: "30%", y: "7%", c: "#b8e07a", r: 4, d: 1.4 },
+  { t: "15:30", x: "2%", y: "80%", c: "#ff8a5b", r: 5, d: 2.2 },
+  { t: "Confirmed", x: "36%", y: "88%", c: "#cf431c", r: -4, d: 0.7 },
+  { t: "Fri 18", x: "52%", y: "4%", c: "#ffd166", r: -3, d: 3 },
+  { t: "12:15", x: "94%", y: "86%", c: "#2f6be8", r: 6, d: 1.9 },
+  { t: "Mon 21", x: "92%", y: "10%", c: "#ff8a5b", r: -5, d: 2.6 },
+];
+
+export function HeroBackdrop() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current!;
+    const ctx = c.getContext("2d")!;
+    const still = reduced();
+    const GAP = 30;
+    let w = 0, h = 0, raf = 0, visible = true;
+    const mouse = { x: -999, y: -999, tx: -999, ty: -999 };
+    const size = () => {
+      const r = c.getBoundingClientRect();
+      w = r.width; h = r.height;
+      c.width = w * devicePixelRatio; c.height = h * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    };
+    const draw = (time: number) => {
+      ctx.clearRect(0, 0, w, h);
+      mouse.x += (mouse.tx - mouse.x) * 0.12;
+      mouse.y += (mouse.ty - mouse.y) * 0.12;
+      const t = time / 1000;
+      for (let y = GAP / 2; y < h; y += GAP) {
+        for (let x = GAP / 2; x < w; x += GAP) {
+          const wave = still ? 0 : (Math.sin(x * 0.012 + y * 0.008 - t * 0.9) + 1) / 2;
+          const d = Math.hypot(x - mouse.x, y - mouse.y);
+          const near = Math.max(0, 1 - d / 150);
+          const rad = 1 + wave * 0.7 + near * 2.4;
+          ctx.fillStyle = near > 0.02 ? `rgba(207,67,28,${0.25 + near * 0.6})` : `rgba(110,102,92,${0.16 + wave * 0.14})`;
+          ctx.beginPath();
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      if (!still && visible) raf = requestAnimationFrame(draw);
+    };
+    const move = (e: PointerEvent) => {
+      const r = c.getBoundingClientRect();
+      mouse.tx = e.clientX - r.left; mouse.ty = e.clientY - r.top;
+    };
+    const leave = () => { mouse.tx = -999; mouse.ty = -999; };
+    const io = new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visible) raf = requestAnimationFrame(draw);
+    });
+    size();
+    io.observe(c);
+    raf = requestAnimationFrame(draw);
+    const host = c.parentElement!.parentElement!;
+    window.addEventListener("resize", size);
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerleave", leave);
+    return () => {
+      cancelAnimationFrame(raf); io.disconnect();
+      window.removeEventListener("resize", size);
+      host.removeEventListener("pointermove", move);
+      host.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="glow absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-nadia/20 blur-3xl" />
+      <div className="glow absolute right-[8%] top-[-6rem] h-96 w-96 rounded-full bg-butter/40 blur-3xl" style={{ animationDelay: "-6s" }} />
+      <div className="glow absolute bottom-[-8rem] left-[38%] h-80 w-80 rounded-full bg-kashif/25 blur-3xl" style={{ animationDelay: "-12s" }} />
+      <canvas ref={ref} className="absolute inset-0 h-full w-full [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
+      {CHIPS.map((k) => (
+        <span
+          key={k.t}
+          className="bob absolute hidden items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-muted shadow-[0_8px_20px_-14px_#1e1b18] ring-1 ring-line backdrop-blur-sm md:inline-flex"
+          style={{ left: k.x, top: k.y, ["--r" as string]: `${k.r}deg`, animationDelay: `${k.d}s`, animationDuration: `${6 + k.d}s` }}
+        >
+          <span className="h-2 w-2 rounded-full" style={{ background: k.c }} />
+          {k.t}
+        </span>
+      ))}
+    </div>
+  );
+}

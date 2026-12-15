@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Arrow, BlurWords, CountUp, DoctorDot, Magnet, Reveal, RotatingText, Spotlight, Tick, Wordmark, doctorColor, initials } from "./ui";
-import { ClickSpark, DecryptedText, ScrollVelocity, SplitText, TiltCard, celebrate } from "./fx";
+import { ClickSpark, DecryptedText, HeroBackdrop, ScrollVelocity, SplitText, TiltCard, celebrate } from "./fx";
 
 interface Doc {
   name: string;
@@ -75,6 +75,8 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
       </header>
 
       {/* Hero */}
+      <div className="relative isolate">
+      <HeroBackdrop />
       <section id="top" className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-14 sm:px-8 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[1.15fr_0.9fr] lg:py-10">
         <div className="rise">
           <h1 className="text-[3rem] font-extrabold leading-[0.92] tracking-[-0.06em] sm:text-[4.4rem] xl:text-[5rem]">
@@ -111,6 +113,7 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
           <HeroDemo />
         </div>
       </section>
+      </div>
 
       {/* Phrase marquee */}
       <section aria-label="Things patients say" className="space-y-3 bg-ink py-6 text-white">
