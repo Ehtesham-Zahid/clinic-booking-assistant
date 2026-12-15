@@ -75,44 +75,34 @@ export default function Landing({ user, clinicDate, doctors }: { user: { name: s
       </header>
 
       {/* Hero */}
-      <section id="top" className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:pb-24 lg:pt-14">
-        <div className="rise">
-          <h1 className="text-[2.9rem] font-extrabold leading-[0.95] tracking-[-0.055em] sm:text-[4.2rem] xl:text-[4.6rem]">
+      <section id="top" className="relative flex min-h-[calc(100dvh-4.5rem)] flex-col overflow-hidden">
+        <div className="mx-auto grid w-full max-w-7xl gap-8 px-5 pt-10 sm:px-8 lg:grid-cols-[1fr_340px] lg:items-end lg:pt-16">
+          <h1 className="rise text-[3rem] font-extrabold leading-[0.9] tracking-[-0.06em] sm:text-[5rem] xl:text-[6.4rem]">
             Book your doctor
             <br />
             <RotatingText className="whitespace-nowrap text-tomato" items={["the way you talk.", "in Roman Urdu.", "in one sentence.", "without a queue."]} />
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-            Raabta is the appointment assistant for ShifaCare Family Clinic. Tell it what you need, it checks the real schedule, explains anything that won&apos;t work, and changes nothing until you press
-            Confirm.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Magnet>
-              <a href={cta.href} className="btn btn-ink px-6 py-3.5 text-base">
-                {cta.label}
-                <Arrow />
+          <div className="rise pb-3" style={{ animationDelay: "120ms" }}>
+            <p className="leading-relaxed text-muted">
+              Raabta is ShifaCare&apos;s appointment assistant. Tell it what you need; it checks the real schedule and changes nothing until you press Confirm.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Magnet>
+                <a href={cta.href} className="btn btn-ink px-5 py-3">
+                  {cta.label}
+                  <Arrow />
+                </a>
+              </Magnet>
+              <a href="#play" className="btn btn-chip px-5 py-3">
+                Try to break it
               </a>
-            </Magnet>
-            <a href="#play" className="btn btn-chip px-6 py-3.5 text-base">
-              Try to break it
-            </a>
+            </div>
+            <p className="mt-3 text-xs text-muted">
+              Demo password <code className="rounded bg-chip px-1.5 py-0.5 font-semibold text-ink">Demo123!</code>
+            </p>
           </div>
-          <p className="mt-5 text-sm text-muted">
-            Eight demo accounts ready · password <code className="rounded bg-chip px-1.5 py-0.5 font-semibold text-ink">Demo123!</code>
-          </p>
         </div>
-        <div className="rise relative" style={{ animationDelay: "150ms" }}>
-          <Sticker pos="-left-6 -top-5" tone="bg-butter" r={-8} delay={0}>
-            Never double-books
-          </Sticker>
-          <Sticker pos="-right-3 -top-7" tone="bg-amna" r={6} delay={1.2}>
-            Roman Urdu welcome
-          </Sticker>
-          <Sticker pos="-right-5 bottom-20" tone="bg-nadia text-white" r={-4} delay={2.1}>
-            Confirm first, always
-          </Sticker>
-          <HeroDemo />
-        </div>
+        <HeroStage />
       </section>
 
       {/* Phrase marquee */}
@@ -391,178 +381,181 @@ function Step({ n, title, body, light = false }: { n: number; title: string; bod
   );
 }
 
-function Sticker({ children, pos, tone, r, delay }: { children: React.ReactNode; pos: string; tone: string; r: number; delay: number }) {
-  return (
-    <span className={`absolute z-10 hidden sm:block ${pos}`}>
-      <Magnet strength={0.35}>
-        <span className={`bob inline-block cursor-default rounded-full px-4 py-2 font-display text-sm font-bold shadow-[0_10px_24px_-12px_#1e1b1888] ${tone}`} style={{ ["--r" as string]: `${r}deg`, animationDelay: `${delay}s` }}>
-          {children}
-        </span>
-      </Magnet>
-    </span>
-  );
-}
-
-type DayKey = "15" | "16" | "17" | "18" | "19" | "21";
-interface Scenario {
-  chip: string;
-  user: string;
-  status: string;
-  reply: string;
-  verb: "Move" | "Book" | "Cancel";
-  doc: "nadia" | "kashif" | "amna";
-  cardText: string;
-  from?: DayKey;
-  to?: { day: DayKey; time: string };
-  refuse?: DayKey;
-}
-const SCENARIOS: Scenario[] = [
-  { chip: "Friday same time kar do", user: "Thursday wala appointment Friday same time kar do", status: "Checked Dr. Nadia, Fri 18 Dec", reply: "Friday 11:00 khali hai. Confirm karein?", verb: "Move", doc: "nadia", cardText: "Thu 17 → Fri 18, 11:00", from: "17", to: { day: "18", time: "11:00" } },
-  { chip: "Dentist on Wednesday at 4", user: "Book me with the dentist on Wednesday at 4", status: "Checked Dr. Kashif, Wed 16 Dec", reply: "16:00 with Dr. Kashif is free. Book it?", verb: "Book", doc: "kashif", cardText: "Wed 16, 16:00", to: { day: "16", time: "16:00" } },
-  { chip: "Saturday morning?", user: "Can I come on Saturday morning?", status: "Checked clinic days", reply: "We're closed on Saturdays. Dr. Nadia has 10:00 free on Monday 21. Want that?", verb: "Book", doc: "nadia", cardText: "Mon 21, 10:00", refuse: "19", to: { day: "21", time: "10:00" } },
-  { chip: "Cancel my Thursday", user: "Cancel my Thursday appointment please", status: "Found your Thu 17 Dec 11:00", reply: "Cancel your visit with Dr. Nadia on Thu 17 at 11:00?", verb: "Cancel", doc: "nadia", cardText: "Thu 17, 11:00", from: "17" },
+/* ---------------- Hero stage: one sentence moves the appointment on a live week wall ---------------- */
+type HDoc = "nadia" | "kashif" | "amna";
+const WALL: { wd: string; n: number; docs: HDoc[]; past?: boolean; today?: boolean; closed?: boolean }[] = [
+  { wd: "Mon", n: 14, docs: ["nadia", "kashif"], past: true },
+  { wd: "Tue", n: 15, docs: ["nadia", "amna"], today: true },
+  { wd: "Wed", n: 16, docs: ["nadia", "kashif"] },
+  { wd: "Thu", n: 17, docs: ["nadia", "amna"] },
+  { wd: "Fri", n: 18, docs: ["nadia", "kashif"] },
+  { wd: "Sat", n: 19, docs: [], closed: true },
+  { wd: "Sun", n: 20, docs: [], closed: true },
 ];
-const HERO_DAYS: { k: DayKey; d: string; docs: ("nadia" | "kashif" | "amna")[]; today?: boolean; closed?: boolean }[] = [
-  { k: "15", d: "Tue", docs: ["nadia", "amna"], today: true },
-  { k: "16", d: "Wed", docs: ["nadia", "kashif"] },
-  { k: "17", d: "Thu", docs: ["nadia", "amna"] },
-  { k: "18", d: "Fri", docs: ["nadia", "kashif"] },
-  { k: "19", d: "Sat", docs: [], closed: true },
-  { k: "21", d: "Mon", docs: ["nadia", "kashif"] },
+const DOC_SHORT: Record<HDoc, string> = { nadia: "Dr. Nadia", kashif: "Dr. Kashif", amna: "Dr. Amna" };
+const STAGE_SCRIPT = [
+  { text: "Thursday wala appointment Friday same time kar do", reply: "Friday 11:00 khali hai. Move karun?", kind: "move" as const, target: 4 },
+  { text: "Saturday ho sakta hai?", reply: "Saturday clinic band hai. Thursday 11:00 wapas le lein?", kind: "move" as const, target: 3, refuse: 5 },
+  { text: "Book the dentist on Wednesday at 4", reply: "Dr. Kashif is free at 16:00 on Wednesday. Book it?", kind: "book" as const, target: 2 },
 ];
-const SHORT = { nadia: "Dr. Nadia", kashif: "Dr. Kashif", amna: "Dr. Amna" };
+type Phase = "type" | "think" | "propose" | "press" | "move" | "rest";
+const PHASES: Phase[] = ["type", "think", "propose", "press", "move", "rest"];
+const colLeft = (i: number) => `calc(${i} * ((100% - 72px) / 7 + 12px) + 10px)`;
+const COL_W = "calc((100% - 72px) / 7 - 20px)";
 
-/** The hero: a scripted, tappable replay of the real product. */
-function HeroDemo() {
+function HeroStage() {
   const [sc, setSc] = useState(0);
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return void setStep(4);
-    const durations = [700, 1200, 1000, 1500, 1900, 2600];
-    const t = setTimeout(() => {
-      if (step === durations.length - 1) {
-        setSc((s) => (s + 1) % SCENARIOS.length);
-        setStep(0);
-      } else setStep(step + 1);
-    }, durations[step]);
-    return () => clearTimeout(t);
-  }, [step, sc]);
+  const [phase, setPhase] = useState<Phase>("type");
+  const [typed, setTyped] = useState(0);
+  const [youCol, setYouCol] = useState(3);
+  const [dentist, setDentist] = useState<"none" | "ghost" | "landed">("none");
+  const stageRef = useRef<HTMLDivElement>(null);
+  const s = STAGE_SCRIPT[sc];
 
-  const s = SCENARIOS[sc];
-  const proposing = step >= 3 && step < 5;
-  const done = step === 5;
-  const c = doctorColor(s.doc);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTyped(STAGE_SCRIPT[0].text.length);
+      setPhase("propose");
+      return;
+    }
+    if (phase === "type") {
+      if (typed < s.text.length) {
+        const t = setTimeout(() => setTyped((n) => n + 1), 34);
+        return () => clearTimeout(t);
+      }
+      const t = setTimeout(() => setPhase("think"), 450);
+      return () => clearTimeout(t);
+    }
+    const dur: Record<Phase, number> = { type: 0, think: 900, propose: 1800, press: 450, move: 1100, rest: 1700 };
+    const t = setTimeout(() => {
+      const next = PHASES[PHASES.indexOf(phase) + 1];
+      if (next === "move") {
+        if (s.kind === "move") setYouCol(s.target);
+        else setDentist("landed");
+        setTimeout(() => celebrate(stageRef.current?.querySelector("[data-landed='1']") ?? null), 650);
+      }
+      if (next === "propose" && s.kind === "book") setDentist("ghost");
+      if (!next) {
+        const n = (sc + 1) % STAGE_SCRIPT.length;
+        if (n === 0) setDentist("none");
+        setSc(n);
+        setTyped(0);
+        setPhase("type");
+      } else setPhase(next);
+    }, dur[phase]);
+    return () => clearTimeout(t);
+  }, [phase, typed, sc, s]);
+
+  const proposing = phase === "propose" || phase === "press";
+  const showReply = phase !== "type";
+  const moved = phase === "move" || phase === "rest";
 
   return (
-    <div>
-      <div className="relative grid grid-cols-[1fr_1.05fr] overflow-hidden rounded-[32px] bg-white shadow-[0_40px_80px_-40px_#1e1b1855] ring-1 ring-line" aria-label="Animated preview of Raabta" role="img">
-        <div className="p-4">
-          <div className="font-display text-lg font-extrabold tracking-[-0.03em]">
-            Your week, <span className="text-tomato">Bilal</span>.
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
-            {HERO_DAYS.map((x) => {
-              const mineHere = x.k === "17" && !(done && s.from === "17");
-              const struck = proposing && s.from === "17" && x.k === "17";
-              const ghost = proposing && s.to?.day === x.k;
-              const landed = done && s.to?.day === x.k;
-              const refused = step >= 3 && s.refuse === x.k;
-              return (
-                <div
-                  key={`${x.k}-${refused ? sc : "n"}`}
-                  className={`flex min-h-28 flex-col gap-1 rounded-[14px] p-1.5 ${x.today ? "bg-ink text-white" : x.closed ? "day-closed" : "bg-panel"} ${refused ? "shake ring-2 ring-tomato" : ""}`}
-                >
-                  <div className="flex justify-between px-0.5 text-[11px] font-bold">
-                    {x.d}
-                    <span className={x.today ? "text-white/70" : "text-muted"}>{x.k}</span>
-                  </div>
-                  {x.docs.map((k) => {
-                    const dc = doctorColor(k);
-                    return (
-                      <span key={k} className="truncate rounded-md px-1 py-0.5 text-[9.5px] font-semibold" style={{ background: dc.bg, color: dc.fg }}>
-                        {SHORT[k]}
-                      </span>
-                    );
-                  })}
-                  {x.closed && <span className="mt-auto text-[10px] font-semibold">{refused ? "Closed!" : "Closed"}</span>}
-                  {mineHere && <span className={`rounded-md bg-white px-1 py-0.5 text-[9.5px] font-semibold text-ink ring-2 ring-nadia ${struck ? "line-through opacity-45" : ""}`}>You · 11:00</span>}
-                  {ghost && (
-                    <span className="pop blk-ghost rounded-md px-1 py-0.5 text-[9.5px] font-semibold" style={{ color: s.doc === "kashif" ? "#b9431a" : "#2f6be8" }}>
-                      You · {s.to!.time}?
-                    </span>
-                  )}
-                  {landed && (
-                    <span className="pop flash rounded-md bg-white px-1 py-0.5 text-[9.5px] font-semibold text-ink ring-2" style={{ ["--tw-ring-color" as string]: c.bg }}>
-                      You · {s.to!.time}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+    <div className="mt-10 flex flex-1 flex-col lg:mt-12">
+      {/* the conversation line */}
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-stretch gap-3 px-5 sm:px-8 md:flex-row md:items-center">
+        <div className="flex min-h-14 flex-1 items-center gap-3 rounded-full bg-white py-2 pl-5 pr-2 shadow-[0_18px_40px_-22px_#1e1b1880] ring-1 ring-line md:max-w-[560px]">
+          <span className="min-w-0 flex-1 truncate text-[15px]" aria-live="off">
+            {s.text.slice(0, phase === "type" ? typed : s.text.length)}
+            {phase === "type" && <span className="ml-0.5 inline-block h-5 w-[2px] translate-y-1 animate-pulse bg-ink" />}
+          </span>
+          <span className={`rounded-full px-4 py-2 text-sm font-bold transition-all duration-300 ${phase === "think" ? "scale-90 bg-ink text-white" : "bg-butter"}`}>Send</span>
         </div>
-        <div className="flex min-h-[360px] flex-col gap-2 bg-tomato p-4 text-[12.5px] text-white">
-          <div className="flex items-center gap-2 pb-1">
-            <span className={`h-6 w-6 rounded-full bg-butter ${step === 2 ? "pulse" : ""}`} />
-            <span className="font-display text-base font-extrabold">Raabta</span>
-          </div>
-          {step >= 1 && (
-            <div key={`u${sc}`} className="pop max-w-[90%] self-end rounded-[14px] rounded-br-sm bg-ink px-3 py-2">
-              {s.user}
-            </div>
-          )}
-          {step === 2 && (
-            <span className="pop typing inline-flex w-fit gap-1 rounded-full bg-white px-3 py-2 text-tomato">
+        <Arrow className={`hidden h-6 w-6 shrink-0 text-tomato transition-opacity duration-300 md:block ${showReply ? "opacity-100" : "opacity-0"}`} />
+        <div
+          key={`r${sc}`}
+          className={`flex min-h-14 flex-1 items-center gap-3 rounded-full bg-tomato py-2 pl-2 pr-2 text-white transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${showReply ? "translate-x-0 opacity-100" : "-translate-x-3 opacity-0"}`}
+        >
+          <span className="h-10 w-10 shrink-0 rounded-full bg-butter" aria-hidden />
+          {phase === "think" ? (
+            <span className="typing inline-flex gap-1 text-white">
               <span />
               <span />
               <span />
             </span>
+          ) : (
+            <span className="min-w-0 flex-1 text-[15px] font-medium leading-snug">{showReply && <BlurWords text={s.reply} animate step={28} />}</span>
           )}
-          {step >= 3 && (
-            <>
-              <span className="pop inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px]">
-                <Tick className="h-3 w-3" /> {s.status}
-              </span>
-              <div className="pop max-w-[94%] rounded-[14px] rounded-bl-sm bg-white px-3 py-2 text-ink">
-                <BlurWords text={s.reply} animate step={30} />
-              </div>
-            </>
-          )}
-          {step >= 4 && (
-            <div className="pop rounded-[16px] bg-white p-3 text-ink">
-              <div className="flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.08em] text-muted">
-                <DoctorDot name={s.doc} size={6} /> {s.verb} · {SHORT[s.doc]}
-              </div>
-              <div className="font-display text-[15px] font-extrabold">{s.cardText}</div>
-              {step === 4 ? (
-                <div className="mt-2 flex gap-1.5">
-                  <span className={`pulse flex-1 rounded-full py-1.5 text-center text-[11px] font-semibold text-white ${s.verb === "Cancel" ? "bg-tomato" : "bg-ink"}`}>{s.verb === "Cancel" ? "Yes, cancel it" : "Confirm"}</span>
-                  <span className="rounded-full bg-chip px-3 py-1.5 text-[11px] font-semibold">Not now</span>
-                </div>
-              ) : (
-                <div className="mt-1 flex justify-end">
-                  <span className="stamp-in rounded-full border-2 border-[#3f6212] px-2 text-[10px] font-extrabold uppercase tracking-widest text-[#3f6212]">{s.verb === "Cancel" ? "Cancelled" : "Done"}</span>
-                </div>
-              )}
-            </div>
+          {phase !== "think" && (
+            <span
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition-all duration-200 ${
+                phase === "press" ? "scale-90 bg-ink text-white" : moved ? "bg-amna text-ink" : "bg-white text-ink"
+              } ${phase === "propose" ? "pulse" : ""}`}
+            >
+              {moved ? "Done" : "Confirm"}
+            </span>
           )}
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-sm text-muted">Tap one to try it:</span>
-        {SCENARIOS.map((x, i) => (
-          <button
-            key={x.chip}
-            onClick={() => {
-              setSc(i);
-              setStep(1);
-            }}
-            aria-pressed={i === sc}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all duration-300 ${i === sc ? "bg-ink text-white" : "bg-chip hover:-translate-y-0.5 hover:bg-butter"}`}
-          >
-            {x.chip}
-          </button>
-        ))}
+
+      {/* the week wall, bleeding off the bottom of the screen */}
+      <div className="relative mt-8 flex flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,black_75%,transparent)]">
+        <div className="mx-auto flex w-full max-w-7xl px-5 sm:px-8">
+          <div ref={stageRef} className="relative min-h-[300px] min-w-[840px] flex-1 whitespace-nowrap max-sm:-ml-[250px]">
+            <div className="absolute inset-0 grid grid-cols-7 gap-3">
+              {WALL.map((d, i) => {
+                const refused = proposing && s.refuse === i;
+                return (
+                  <div
+                    key={`${d.n}-${refused ? sc : 0}`}
+                    className={`flex flex-col gap-1.5 rounded-t-[24px] p-2.5 ${d.today ? "bg-ink text-white" : d.closed ? "day-closed" : "bg-panel"} ${d.past ? "opacity-55" : ""} ${refused ? "shake ring-4 ring-tomato" : ""}`}
+                  >
+                    <div className="flex h-6 items-baseline justify-between px-1">
+                      <span className="font-display text-base font-bold">{d.wd}</span>
+                      <span className={`font-display ${d.today ? "text-white/70" : "text-muted"}`}>{d.n}</span>
+                    </div>
+                    {d.docs.map((k) => {
+                      const c = doctorColor(k);
+                      return (
+                        <span key={k} className="flex h-11 flex-col justify-center rounded-xl px-2.5 text-[12px] font-semibold leading-tight" style={{ background: c.bg, color: c.fg }}>
+                          {DOC_SHORT[k]}
+                          <span className="font-medium opacity-85">{k === "kashif" ? "15:00–18:00" : k === "amna" ? "11:00–14:00" : "10:00–13:00"}</span>
+                        </span>
+                      );
+                    })}
+                    {d.closed && <span className="mt-2 px-1 text-xs font-semibold">{refused ? "Closed on Saturdays" : "Closed"}</span>}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* ghost: where the change would land */}
+            {proposing && (
+              <div
+                key={`g${sc}`}
+                className="pop blk-ghost absolute flex h-11 flex-col justify-center rounded-xl px-2.5 text-[12px] font-semibold leading-tight"
+                style={{ left: colLeft(s.target), width: COL_W, top: s.kind === "book" ? 140 : 140, color: s.kind === "book" ? "#b9431a" : "#2f6be8" }}
+              >
+                You · {s.kind === "book" ? "16:00" : "11:00"}
+                <span className="font-medium">waiting for you</span>
+              </div>
+            )}
+
+            {/* your visit: it travels between days */}
+            <div
+              data-landed={s.kind === "move" && moved ? "1" : "0"}
+              className={`absolute flex h-11 flex-col justify-center rounded-xl bg-white px-2.5 text-[12px] font-semibold leading-tight text-ink shadow-[0_10px_24px_-14px_#1e1b18aa] ring-2 ring-nadia transition-[left,transform,opacity] duration-[1000ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${
+                proposing && s.kind === "move" ? "opacity-45" : ""
+              } ${phase === "move" && s.kind === "move" ? "z-10 -translate-y-3 scale-110" : ""}`}
+              style={{ left: colLeft(youCol), width: COL_W, top: 140 }}
+            >
+              <span className={proposing && s.kind === "move" ? "line-through" : ""}>You · 11:00</span>
+              <span className="font-medium text-muted">Dr. Nadia</span>
+            </div>
+
+            {/* a new dentist booking drops in */}
+            {dentist === "landed" && (
+              <div
+                data-landed={s.kind === "book" ? "1" : "0"}
+                className="pop absolute flex h-11 flex-col justify-center rounded-xl bg-white px-2.5 text-[12px] font-semibold leading-tight text-ink shadow-[0_10px_24px_-14px_#1e1b18aa] ring-2 ring-kashif"
+                style={{ left: colLeft(2), width: COL_W, top: 140 }}
+              >
+                You · 16:00
+                <span className="font-medium text-muted">Dr. Kashif</span>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
